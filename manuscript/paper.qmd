@@ -1,0 +1,481 @@
+---
+title: "The Structural Error Threshold: How Replication-Fork Geometry and Multimer Stoichiometry Constrain the Exon Architecture of Biological Materials"
+author:
+  - name: "Manas Desai"
+    affiliations:
+      - name: "Independent Researcher"
+date: "2026-11-22"
+abstract: |
+  Constructing macroscopic, load-bearing biological materials—such as tensile collagen cables, elastic arterial lamellae, sarcomeric springs, and secreted silk fibers—requires periodic, low-entropy amino acid repeats (e.g., $[\text{Gly-X-Y}]_n$, $[\text{VPGVG}]_n$, or $[\text{GAGAGS}]_n$). Because of the triplet genetic code, these periodic three-dimensional (3D) protein structures constrain the underlying one-dimensional (1D) coding DNA into tandemly repeated, often GC-asymmetric arrays. During S-phase DNA replication, when two or more homologous repeat units sharing sequence identity above the Minimum Efficient Processing Segment ($I_{\text{seq}} \ge I_{\text{MEPS}} \approx 70\%$) are simultaneously exposed as single-stranded DNA within the lagging-strand Okazaki replication window ($L_c \approx 180\text{ bp}$), the template becomes susceptible to intra-fork nascent-strand template switching, non-B DNA polymerase stalling, and unequal crossing-over. Here, we formulate a quantitative biophysical framework demonstrating that the exon–intron architecture of metazoan structural genes is governed by four measurable parameters: the exon-to-Okazaki length ratio ($b/L_c$), the fundamental repeat-unit-to-Okazaki ratio ($\Lambda_{\text{unit}} = L_{\text{unit}}/L_c$), pairwise off-diagonal nucleotide identity ($I_{\text{seq}}$), and the dominant-negative multimer poisoning penalty ($P_{\text{poison}} = 1 - 2^{-m}$). First, establishing a genome-wide human baseline across $202,265$ canonical GRCh38 MANE Select v1.4 exons ($19,276$ genes), $27,949$ UCSC hg38 CpG initiation zones, and gnomAD v4.1 LOEUF constraint metrics, we show that $42.71\%$ of all $164,803$ human internal exons cluster inside the $110\text{--}185\text{ bp}$ mononucleosome/Okazaki band (median $123.0\text{ bp}$ overall; $118.0\text{--}124.0\text{ bp}$ outside direct CpG overlap; $p < 10^{-300}$ vs. terminal exons) with monotonic tightening of purifying selection distally ($\rho = -0.1488$, $p < 10^{-300}$). Second, across 13 live-validated NCBI RefSeq/GenBank structural loci, we test the threshold using three intra-genic and intra-family split controls: (1) human titin (*TTN*) PEVK spring ($b = 83.2\text{ bp}$, $I_{\text{seq}}^{\text{mean}} = 69.8\%$, $I_{\text{seq}}^{\max} = 100.0\%$) versus A-band Exon 326 ($b = 17,106\text{ bp}$, $I_{\text{seq}}^{\text{mean}} = 51.7\%$, super-repeat lag $\Delta_{\min} = 3,246\text{ bp}$); (2) human epidermal keratin 10 (*KRT10*) internal coiled-coil rod ($b = 149.2\text{ bp}$, $I_{\text{seq}}^{\text{mean}} = 38.3\%$, $0.0\%$ polymorphism) versus terminal Exon 7 V2 glycine-loop tail ($b = 375\text{ bp}$, $I_{\text{seq}}^{\max} = 72.8\%$, $30.8\%$ human polymorphism); and (3) split fibrillar collagens (*COL1A1*/*COL3A1*, modal $b = 54\text{ bp}$, 0 interruptions, $I_{\text{seq}}^{\max} = 63.3\%\text{--}67.2\%$) versus single-helix-exon short-chain network collagens (*COL10A1* Exon 3 and *COL8A1* Exon 5, $b = 1,362\text{--}1,389\text{ bp}$, 8 conserved register-breaking imperfections, $I_{\text{seq}}^{\max} = 56.1\%\text{--}60.0\% < I_{\text{MEPS}}$). Using 10,000-trial $\text{CpG}$-preserving synonymous Markov shuffles, we demonstrate strong sense-strand G-quadruplex elimination across all three 54-bp split fibrillar collagens ($0$ sense stall windows, $Z_{\text{sense}} = -3.34\text{ to }-3.94$, `GGG` $= 2.9\%\text{--}6.9\%$), while intronless *COL10A1* ($19.2\%$ `GGG`, $0$ stalls, two-strand $Z = -2.05$) and *COL8A1* ($30.6\%$ `GGG`, $Z = -0.44$) retain universal proline `CCT+CCA` wobble bias ($62.7\%\text{--}87.4\%$ across all five collagens; $81.9\%\text{--}87.4\%$ in intronless network collagens) yet far weaker `GGG` depletion—cleanly separating splice-independent lagging-strand G4 and eIF5A polyproline stall avoidance from hnRNP F/H micro-exon splicing-silencer selection. Third, stripping all $5'/3'$ UTRs across $191,797$ human MANE Select coding exons and exhaustively scanning all $3,000$ human giant coding exons ($\text{CDS} > 1,000\text{ bp}$) by exact 180-bp lag autocorrelation confirms that $81.90\%$ ($2,457$) remain sequence-desynchronized below $70\%$ (including $6/6$ giant collagen exons), $0.93\%$ ($28$) deploy super-Okazaki repeat-unit scaling ($\Lambda_{\text{unit}} > 1$: *UBC*, *PLEC* Exons 31–32, *DSP*, *EPPK1*, *FLG*, *AHNAK2*, mitotic scaffolds *KNL1*/*CENPF*/*ASPM*/*MKI67*/*SGO2*, and *TTN* Exon 326), and the remaining $17.17\%$ ($515$) short-unit high-identity VNTR candidates exhibit sharply relaxed loss-of-function constraint (median gnomAD LOEUF $= 1.165$ vs. $0.758$ in Class A, $p = 7.90 \times 10^{-45}$; non-ZNF sensitivity $p = 9.75 \times 10^{-6}$; missense `mis_oe` invariant, $p = 0.230$), comprising $67.2\%$ $\text{C}_2\text{H}_2$ zinc-finger arrays, secreted $m = 1$ mucins/proteoglycans (*MUC4*, *MUC5AC*, *MUC5B*, *ACAN*), and $11$ post-mitotic epidermal/hair barrier loci (*HRNR*, *FLG2*, *KRTAP*) with zero collagens and zero ($0/515$) S-phase obligate axial multimers ($m \ge 2$)—establishing a five-rule compiler framework for synthetic biomaterials engineering.
+keywords:
+  - DNA replication slippage
+  - Okazaki fragment geometry
+  - exon-intron architecture
+  - fibrillar and network collagens
+  - G-quadruplex suppression
+  - multimer stoichiometry
+  - synthetic biomaterials
+bibliography: references.bib
+format:
+  pdf:
+    documentclass: article
+    papersize: letter
+    geometry:
+      - margin=1in
+    number-sections: true
+    colorlinks: true
+    keep-tex: false
+    include-in-header:
+      text: |
+        \usepackage{etoolbox}
+        \IfFileExists{placeins.sty}{\usepackage[section]{placeins}}{}
+        \renewcommand{\topfraction}{0.85}
+        \renewcommand{\bottomfraction}{0.80}
+        \renewcommand{\textfraction}{0.10}
+        \renewcommand{\floatpagefraction}{0.75}
+        \setlength{\LTcapwidth}{\textwidth}
+        \makeatletter
+        \pretocmd{\LT@makecaption}{\normalsize}{}{}
+        \makeatother
+        \AtBeginEnvironment{longtable}{%
+          \footnotesize
+          \setlength{\tabcolsep}{3.0pt}%
+          \renewcommand{\arraystretch}{1.12}%
+        }
+  html:
+    toc: true
+    toc-depth: 3
+    number-sections: true
+    code-fold: true
+    theme: cosmo
+execute:
+  echo: false
+  warning: false
+  message: false
+jupyter: python3
+---
+
+# Introduction: The Polymer-Physics Conflict Between 3D Continuum Materials and 1D Replication Forks
+
+Globular enzymes, signaling receptors, and transcription factors rely on quasi-random, high-entropy heteropolymer sequences to collapse into unique three-dimensional (3D) active sites with deep thermodynamic minima. At the nucleic acid level, high amino acid sequence entropy maps directly to aperiodic coding DNA. When the eukaryotic replisome—comprising the CMG ($\text{Cdc45–MCM–GINS}$) helicase and replicative DNA polymerases $\alpha$, $\delta$, and $\epsilon$—unwinds an aperiodic coding sequence during S-phase, the $\sim 150\text{--}200$ nucleotides of single-stranded template DNA transiently exposed on the lagging strand behave as an unstructured polymer coil with a unique Watson–Crick base-pairing register. Even if polymerase progression momentarily pauses, nascent-strand dissociation and re-annealing occur almost exclusively in register because adjacent template segments share negligible sequence homology.
+
+Scaling organismal anatomy from microscopic diffusion to macroscopic continuum tissues ($F_{\text{load}} \propto R^3$) introduced a fundamentally different polymer requirement. Load-bearing extracellular matrices, elastic arterial lamellae, sarcomeric springs, and secreted structural fibers cannot be constructed solely from globular heteropolymers; they require paracrystalline or elastomeric polypeptides composed of tandem, low-entropy amino acid repeats—such as the $(\text{Gly-X-Y})_n$ triple-helical repeats of collagens [@yamada1980collagen], the $(\text{VPGVG})_n$ hydrophobic repeats of vertebrate elastin, the 28-residue `PEVK` repeats of muscle titin, or the $(\text{GAGAGS})_n$ $\beta$-sheet crystallites of arthropod silks [@zhou2000fine]. Because of the triplet genetic code, encoding periodic 3D structural polymers forces the 1D coding DNA template into tandemly repeated, frequently GC-asymmetric nucleotide arrays.
+
+Decades of non-B DNA and replication-fidelity biochemistry have established that tandemly repeated single-stranded DNA triggers two distinct S-phase failure modes operating at distinct physical length scales [@mirkin2007expandable]:
+
+1. **Micro-Scale Secondary Structure Stalling ($15\text{--}30\text{ nt}$):** Within short guanine- or cytosine-rich tracts, exposed single-stranded templates fold into intramolecular Hoogsteen-bonded G-quadruplexes ($\text{G}_{\ge 3}\text{N}_{1\text{--}7}\text{G}_{\ge 3}\text{N}_{1\text{--}7}\text{G}_{\ge 3}\text{N}_{1\text{--}7}\text{G}_{\ge 3}$) [@bedrat2016reevaluation], intercalated cytosine i-motifs, or GC hairpins that physically stall $\text{Pol }\delta$ and $\text{Pol }\epsilon$.
+2. **Macro-Scale Intra-Fork Template Switching ($150\text{--}200\text{ bp}$):** When two or more homologous repeat units sharing high nucleotide identity coexist simultaneously as single-stranded DNA inside the same lagging-strand Okazaki replication bubble ($L_c \approx 180\text{ bp}$ in eukaryotes [@smith2012intrinsic]; $1,000\text{--}2,000\text{ bp}$ in bacteria), polymerase stalling promotes nascent-strand dissociation and out-of-register re-annealing (slipped-strand mispairing) or Single-Strand Annealing (SSA) repair, generating intragenic expansions, deletions, or frameshifts.
+
+Comparative genomics has established that spliceosomal introns and $\sim 147\text{-bp}$ nucleosome-guided exon definition did not originate to resolve structural-protein instability; the Last Eukaryotic Common Ancestor (LECA) already possessed an intron-dense genome ($\sim 4\text{--}7$ introns/kb) and a complex spliceosome $\sim 1.5$ billion years ago [@koonin2006origin], with typical globular exon lengths ($\sim 120\text{--}150\text{ bp}$) sculpted by mono-nucleosome wrapping bridging $3'$ U2AF and $5'$ U1 snRNP splice-site complexes [@schwartz2009chromatin]. Rather, the evolutionary divergence emerged during differential intron retention and genome streamlining: whereas fast-dividing unicellular eukaryotes (e.g., *Saccharomyces cerevisiae*) purged $>95\%$ of their ancestral introns via reverse-transcriptase-mediated homologous recombination, metazoans selectively retained strict sub-Okazaki exon–intron spacing in specific classes of repetitive mechanical genes while tolerating single uninterrupted exons exceeding $10,000\text{ bp}$ in others (*TTN* Exon 326, *FLG* Exon 3, *MaSp1*, *Fib-H*).
+
+Historically, exon-shuffling phase rules [@patthy1987intron; @patthy1999genome], collagen 54-bp exon structure [@yamada1980collagen], dominant-negative trimer stoichiometry [@prockop1989type], and silk Variable Number Tandem Repeat (VNTR) polymorphism have been studied in isolation. Here, we unite lagging-strand replication-fork geometry with multimeric protein assembly physics into a single predictive constraint model—the **Structural Error Threshold**—anchor it against a genome-wide baseline of $202,265$ canonical human exons, and test its quantitative predictions across 13 live-validated biological material loci.
+
+---
+
+# Mathematical Formulation of the Structural Error Threshold
+
+## Generalizing Quasispecies Fidelity from Point Substitutions to Intra-Fork Slippage
+
+In Manfred Eigen’s classical quasispecies formulation [@eigen1971selforganization], a genomic sequence of length $L$ replicated with per-base point-substitution probability $\mu_{\text{point}}$ maintains sequence integrity across generations only if $(1 - \mu_{\text{point}})^L \approx e^{-L \cdot \mu_{\text{point}}} > \sigma^{-1}$, where $\sigma$ is the selective advantage of the master sequence. In eukaryotes, proofreading by $\text{Pol }\delta/\epsilon$ coupled with post-replicative Mismatch Repair (MMR) lowers $\mu_{\text{point}}$ to $\sim 10^{-9}\text{--}10^{-10}$ per base pair per cell division, rendering point mutations negligible across individual protein-coding loci ($L \sim 10^3\text{--}10^4\text{ bp}$).
+
+For tandemly repeated coding sequences, however, lineage fidelity is bounded not by $\mu_{\text{point}}$, but by the structural deletion and expansion rate $\mu_{\text{slip}}$ driven by intra-fork template switching and secondary-structure fork stalling—rates that reach $10^{-5}\text{ to }10^{-2}$ per division when unbuffered.
+
+Consider a repetitive coding region organized into exons of uninterrupted coding length $b$, composed of fundamental tandem repeat units of nucleotide length $L_{\text{unit}}$, separated by non-homologous introns of length $d_{\text{intron}}$, and replicated by a replisome whose lagging-strand Okazaki initiation zone exposes an effective single-stranded DNA window of length $L_c$ ($L_c^{\text{euk}} \approx 180\text{ bp}$; $L_c^{\text{prok}} \approx 1,500\text{ bp}$).
+
+## The Four Multiplicative Gates of S-Phase Structural Instability
+
+For an intra-fork template-switching event to nucleate within an exon during S-phase, four physical conditions govern the transition rate:
+
+1. **The Exon-to-Okazaki Exposure Gate ($b / L_c$):**
+   When an exon of repetitive DNA satisfies $b < L_c$ and is flanked by non-homologous introns of length $d_{\text{intron}} > L_c$, the spacing ratio between adjacent homologous exons is:
+   $$
+   \Lambda_{\text{exon}} = \frac{b + d_{\text{intron}}}{L_c} > 1
+   $$ {#eq-lambda-exon}
+   Under @eq-lambda-exon, two homologous exons never coexist simultaneously as exposed single-stranded DNA inside the same lagging-strand replication bubble. Conversely, when $b > L_c$ ($d_{\text{intron}} = 0$ across the contiguous repeat array), multiple repeat blocks occupy the same single-stranded Okazaki template window simultaneously.
+
+2. **The Fundamental Repeat-Unit Gate ($\Lambda_{\text{unit}} = L_{\text{unit}} / L_c$):**
+   Even within a giant uninterrupted exon ($b \gg L_c$), intra-fork nascent-strand slippage between adjacent repeat units requires that the $3'$ end of the nascent strand dissociate from repeat unit $i$ and anneal to a homologous register in repeat unit $i \pm 1$ *within the currently unwound single-stranded window $L_c$*. If the fundamental repeat monomer itself exceeds the Okazaki exposure window ($\Lambda_{\text{unit}} = L_{\text{unit}} / L_c > 1$, with each monomer internally aperiodic), adjacent homologous registers are separated by a physical contour length wider than the open replication bubble, suppressing mitotic intra-fork slippage and restricting copy-number variation to inter-chromosomal meiotic unequal crossing-over.
+
+3. **The Homologous Annealing Threshold ($I_{\text{seq}}$ vs. $I_{\text{MEPS}}$):**
+   Out-of-register re-annealing and SSA/Rad51-mediated recombination exhibit a steep sigmoidal transition governed by the Minimum Efficient Processing Segment ($I_{\text{MEPS}} \approx 70\%\text{--}75\%$ pairwise sequence identity over the annealing footprint) [@shen1986homologous]. When off-diagonal nucleotide identity across $180\text{-bp}$ windows drops below $I_{\text{MEPS}}$—either through synonymous/nonsynonymous sequence divergence or phase-breaking repeat imperfections—mismatched heteroduplex intermediates become thermodynamically unstable and undergo MMR-mediated heteroduplex rejection.
+
+4. **Local Non-B DNA Stalling ($H_{\text{wobble}}$) and Co-Transcriptional R-Loop Conflict ($J_{\text{txn}}^{\text{S-phase}}$):**
+   Template switching is kinetically triggered by polymerase stalling. Within an exon, stalling increases exponentially as synonymous third-base wobble entropy ($H_{\text{wobble}}$) drops and G4/i-motif propensity rises, and is strongly amplified when active RNA Polymerase II transcription traverses the locus concurrently during S-phase ($J_{\text{txn}}^{\text{S-phase}} > 0$), generating stable sense-strand R-loops and head-on Transcription–Replication Conflicts (TRCs) [@hamperl2017transcription].
+
+Combining these four physical gates yields the per-division S-phase structural slippage probability:
+
+$$
+\begin{aligned}
+\mu_{\text{slip}}\!\left(b, L_{\text{unit}}, I_{\text{seq}}, H_{\text{wobble}}, J_{\text{txn}}^{\text{S-phase}}\right)
+&= \mu_0 \cdot b \cdot \Big[1 + \alpha \cdot \Phi_{\text{fork}}(b, L_{\text{unit}}, I_{\text{seq}}) \\
+&\qquad \cdot e^{\beta(1 - H_{\text{wobble}})} \cdot \left(1 + \kappa_{\text{TRC}} J_{\text{txn}}^{\text{S-phase}}\right)\Big]
+\end{aligned}
+$$ {#eq-slippage-rate}
+
+where the fork-coexistence kernel $\Phi_{\text{fork}}$ is given in the sharp-threshold limit by:
+
+$$
+\Phi_{\text{fork}}(b, L_{\text{unit}}, I_{\text{seq}}) = \left(\max\left[0, \frac{b}{L_c} - 1\right]\right) \cdot \Theta\left(1 - \frac{L_{\text{unit}}}{L_c}\right) \cdot \Theta\left(I_{\text{seq}} - I_{\text{MEPS}}\right)
+$$ {#eq-fork-kernel}
+
+where $\Theta(u) = \mathbf{1}_{u \ge 0}$ denotes the right-continuous Heaviside step function (so boundary loci with $L_{\text{unit}} = L_c$ [$\Lambda_{\text{unit}} = 1.00$] or $I_{\text{seq}} = I_{\text{MEPS}}$ evaluate to $\Theta(0) = 1$).
+
+## Coupling Genomic Slippage to Multimeric Assembly Stoichiometry ($P_{\text{poison}}$)
+
+Genomic copy-number or length instability experiences purifying selection through the biophysical assembly mode of the translated polypeptide. Whereas monomeric chains, proteolytically cleaved polyproteins, non-stoichiometric Velcro loops, and liquid–liquid phase-separated (LLPS) coacervates ($m = 1$) tolerate allelic repeat-length heterogeneity without poisoning wild-type chains, in a diploid organism heterozygous for one wild-type allele ($\text{WT}$, expression share $0.5$) and one in-frame slipped allele ($\text{Mut}$, expression share $0.5$) co-assembling into an obligate, axially register-locked complex with $m$ length-coupled chains [@prockop1989type]:
+
+$$
+P_{\text{poison}}(m) = 1 - 2^{-(m - \delta_{m,1})} = \begin{cases} 0, & m = 1 \text{ (monomer, polyprotein, Velcro, or coacervate)} \\ 1 - 2^{-m}, & m \ge 2 \text{ (register-locked dimer } [75.0\%] \text{ or trimer } [87.5\%]\text{)} \end{cases}
+$$ {#eq-poison}
+
+Defining the deleterious phenotypic load as $\Omega_{\text{load}} = \mu_{\text{slip}} \cdot P_{\text{poison}}(m)$ establishes the **Structural Error Threshold** ($\Omega_{\text{load}} < \Omega_{\text{crit}}$): any structural gene encoding a register-locked multimer ($m \ge 2$) transcribed in dividing cells ($J_{\text{txn}}^{\text{S-phase}} > 0$) must drive $\Phi_{\text{fork}} \to 0$—either via sub-Okazaki exon partitioning ($b/L_c < 1$, $\Lambda_{\text{exon}} > 1$), super-Okazaki repeat-unit scaling ($\Lambda_{\text{unit}} > 1$), or off-diagonal sequence desynchronization ($I_{\text{seq}} < I_{\text{MEPS}}$)—while suppressing intra-exonic non-B DNA via wobble selection.
+
+## Empirical Genome-Wide Baseline: 202,265 Human MANE Select Exons and gnomAD v4.1 Constraint
+
+Before examining how repetitive biological materials navigate @eq-slippage-rate through @eq-poison, we anchored the eukaryotic exon–length and replication-initiation baseline across the entire human coding genome (@fig-genome-baseline). Parsing all $202,265$ canonical exons from NCBI/Ensembl **MANE Select v1.4** ($19,276$ protein-coding transcripts across `chr1`–`chr22`, `chrX`, and `chrY`), computing exact nucleotide distances to all $27,949$ UCSC hg38 origin-enriched CpG island initiation zones via `bedtools closest`, and joining canonical/MANE **gnomAD v4.1** constraint metrics ($189,077$ exons across $17,545$ transcripts with LOEUF) confirms two genome-wide physical regularities:
+
+1. **Mononucleosome / Okazaki Band Quantization:** Across all $164,803$ human `Internal_Exon` intervals, **$42.71\%$ ($70,392 / 164,803$)** cluster inside the $110\text{--}185\text{ bp}$ structural band centered on the $147\text{-bp}$ mononucleosome/Okazaki unit (overall median **$123.0\text{ bp}$**, IQR $89.0\text{--}165.0\text{ bp}$), whereas terminal exons escape this constraint sharply: only **$25.29\%$** of `First_5Prime` exons ($n = 18,186$, median $177.0\text{ bp}$, KS $D = 0.3074$, Mann–Whitney $U = 1.030 \times 10^9$, Fisher $\text{OR} = 2.203$, $p < 10^{-300}$) and **$2.23\%$** of `Last_3Prime` exons ($n = 18,186$, median $1,470.0\text{ bp}$, KS $D = 0.8748$, Fisher $\text{OR} = 32.734$, $p < 10^{-300}$) fall within the band (@fig-genome-baseline A).
+2. **Initiation-Zone Proximity vs. Exon Length and LOEUF Purifying Selection:** Stratifying all $164,803$ internal exons across four CpG initiation-zone proximity regimes reveals a sharp non-monotonic exon-length shift (Kruskal–Wallis $H = 2,221.72$, $p < 10^{-300}$): internal exons directly overlapping a CpG initiation zone (`0 bp Direct Overlap`, $n = 6,485$) expand to a median of **$162.0\text{ bp}$** (IQR $115.0\text{--}243.0\text{ bp}$; $38.01\%$ in band), whereas all non-overlapping internal exons compress tightly into **$118.0\text{--}124.0\text{ bp}$** (`1–2.5 kb`: $118.0\text{ bp}$, $n = 17,791$; `2.5–25 kb`: $120.0\text{ bp}$, $n = 64,065$; `>25 kb`: $124.0\text{ bp}$, $n = 76,462$; $41.38\%\text{--}43.45\%$ in band). Concurrently, gnomAD v4.1 loss-of-function constraint (LOEUF) tightens monotonically with distance from CpG initiation zones—falling from median **$0.898$** (`0 bp`) to **$0.875$** (`1–2.5 kb`), **$0.808$** (`2.5–25 kb`), and **$0.707$** (`>25 kb`; Kruskal–Wallis $H = 3,527.84$, Spearman $\rho = -0.1488$, $p < 10^{-300}$; confirmed at the deduplicated transcript level across $15,600$ genes, $\rho = -0.1619$, $p = 4.36 \times 10^{-92}$; @fig-genome-baseline B). Thus, sub-Okazaki exon quantization ($b \sim 118\text{--}124\text{ bp} < L_c$) is the prevailing baseline architecture of constrained, origin-distal metazoan genes—establishing the exact reference against which repetitive biological material loci either tighten further ($b = 54\text{--}83\text{ bp}$) or evolve explicit threshold-escape mechanisms.
+
+![Genome-wide human exon length quantization and initiation-zone constraint baseline across 202,265 canonical GRCh38 MANE Select v1.4 exons. (A) $\log_{10}$ exon-length probability density stratified by exon class, highlighting the $110\text{--}185\text{ bp}$ mononucleosome/Okazaki band centered on $147\text{ bp}$ ($42.7\%$ of internal exons vs. $25.3\%$ of $5'$ first and $2.2\%$ of $3'$ last exons; KS and MWU $p < 10^{-300}$). (B) Median and interquartile range (IQR) of internal exon length (left axis, navy) and gnomAD v4.1 LOEUF (right axis, crimson) across four nucleotide distance regimes to the nearest UCSC hg38 CpG initiation zone.](../figures/fig1_structural_error_threshold.png){#fig-genome-baseline width=100%}
+
+---
+
+# Two-Scale Protection in Fibrillar Collagens: Sub-Okazaki Spacing vs. Intra-Exonic Wobble Suppression of Non-B DNA
+
+## Separating Macro-Scale Intron Spacing ($\Lambda_{\text{exon}} > 1$) from Micro-Scale G4 Disruption ($15\text{--}30\text{ nt}$)
+
+Because an intramolecular G-quadruplex requires only $15\text{ to }30\text{ nt}$ to fold [@bedrat2016reevaluation], a single $54\text{-bp}$ collagen exon is already two to three times wider than a G4 core; spliceosomal introns therefore cannot prevent an intra-exonic G-quadruplex or antisense i-motif from folding inside an exon. Instead, vertebrate fibrillar collagens (*COL1A1*, *COL1A2*, *COL2A1*, *COL3A1*) maintain two strictly orthogonal defenses:
+
+1. **Macro-Scale Template-Switching Defense ($L_c \approx 180\text{ bp}$):** Human *COL1A1* (`NM_000088.4`, $51$ total exons) partitions its $3,042\text{-bp}$ uninterrupted triple-helical domain ($338 \times \text{Gly-X-Y}$) across $43$ exons (Exons 6–48: $41$ pure-helix Phase 0–0 cassettes in Exons 7–47 plus $2$ telopeptide junction exons in Exons 6 and 48, separated by $42$ helical introns) with a modal size of **$54\text{ bp}$** ($6 \times \text{Gly-X-Y}$; $b/L_c = 0.30 < 1$; mean $77.7\text{ bp}$ across Exons 6–48), separated by non-homologous GRCh38 introns spanning **$89\text{--}896\text{ bp}$** across the $42$ helical introns (mean $d_{\text{intron}} = 203.9\text{ bp}$, yielding mean $\Lambda_{\text{exon}} = 1.56 > 1$ in *COL1A1*; expanding to mean $d_{\text{intron}} = 425.9\text{ bp}$, $\Lambda_{\text{exon}} = 2.79$ across $86\text{--}1,502\text{ bp}$ helical introns in *COL3A1* and mean $d_{\text{intron}} = 541.2\text{ bp}$, $\Lambda_{\text{exon}} = 3.42$ across $87\text{--}2,936\text{ bp}$ helical introns in *COL1A2*). Adjacent homologous $54\text{-bp}$ exons are thus buffered against simultaneous exposure inside one lagging-strand Okazaki bubble.
+2. **Micro-Scale Non-B DNA and Ribostasis Defense ($15\text{--}30\text{ nt}$):** Within each $54\text{-bp}$ exon, Glycine (`GGN`), Proline (`CCN`), and Alanine (`GCN`) constitute $>65\%$ of all codons. Under standard mammalian high-GC3 usage, `GGG` glycines adjacent to `G`-initial codons (`GGN`, `GCN`, `GAN`, `GTN`) nucleate `GGGG` sense-strand G-quadruplexes, while tandem `CCC-CCC` prolines (`Pro-Hyp` at X–Y) simultaneously template `GGGGGG` G4s on the lagging/antisense strand and trigger ribosomal peptidyl-transferase stalling during eIF5A-dependent polyproline elongation.
+
+## Isolating DNA G4 Selection from `CpG` Mutability and Splicing Enhancers Using `CpG`-Preserving Shuffles and Intronless *COL10A1* Exon 3
+
+When @yamada1980collagen discovered the extreme preference for third-base `T` and `A` (`GGT`, `CCT`, `GCT`) and near-absence of `GGG` and `CCG` in fibrillar collagen exons, two potential evolutionary confounders remained unresolved:
+
+1. **Vertebrate `CpG` Deamination Mutability:** Methylated `CpG` dinucleotides mutate to `TpG` at $10\text{--}50\times$ background rates, penalizing internal `CCG`/`GCG` codons as well as cross-codon `NNC | GGN` boundaries (`GGC` or `CCC` preceding `GGN` Glycine). However, algebraic inspection demonstrates that **`CpG` avoidance cannot explain `GGG` depletion**: a `GGG` codon followed by any codon (`GGG | NNN`) never forms a `CpG` dinucleotide, whereas `GGC | GGN` does. Thus, pure `CpG` depletion shifts expected Glycine usage *away* from `GGC` and *toward* `GGG`, increasing rather than decreasing sense-strand G4 propensity.
+2. **Micro-Exon Splicing Silencers (hnRNP F/H):** Constitutive 54-bp exons must avoid poly-G `GGG` motifs bound by hnRNP F/H, which act as Exonic Splicing Silencers (ESSs) that promote exon skipping.
+
+To separate DNA secondary-structure selection from both confounders directly on live NCBI RefSeq sequences, we evaluated human *COL1A1* (`NM_000088.4`), *COL1A2* (`NM_000089.4`), and *COL3A1* (`NM_000090.4`) alongside **intronless human *COL10A1* Exon 3** (`NM_000493.4`, encoding a 463-residue / 1,389-bp triple helix within a single continuous exon containing **zero internal splice junctions**) and single-helix-exon ***COL8A1*** (`NM_001850.5`, Exon 5, 1,362-bp triple helix), benchmarking all five loci against $10,000$ trials of three synonymous Monte Carlo null models (@tbl-codon-benchmark):
+
+* **Null Model A:** Human genome-wide exome synonymous codon frequencies.
+* **Null Model B:** Bulk GC-content-matched ($64\%$ GC) synonymous randomization.
+* **Null Model C (First-Order `CpG`-Preserving Markov Shuffle):** Sequential $3' \to 5'$ synonymous codon sampling that strictly forbids creating any intra-codon (`CCG`/`GCG`) or cross-codon (`NNC | G`) `CpG` dinucleotide not present in the native collagen sequence.
+
+| Metric / Codon Class | Exome Null A | `CpG` Null C (*COL1A1* ref.) | Split *COL1A1* (3,042 bp) | Split *COL1A2* (3,051 bp) | Split *COL3A1* (3,087 bp) | **Intronless *COL10A1* Ex 3** (1,389 bp) | **Intronless *COL8A1* Ex 5** (1,362 bp) |
+|:---|---:|---:|---:|---:|---:|---:|---:|
+| **Glycine (`GGN`) Count** | — | 341 | 341 | 344 | 362 | 156 | 160 |
+| `GGT` (`T` wobble) | 16.0% | 18.7% | **51.0%** | **53.2%** | **44.8%** | **23.7%** | **19.4%** |
+| `GGA` (`A` wobble) | 25.0% | 29.2% | **17.9%** | **21.2%** | **33.4%** | **39.1%** | **31.3%** |
+| `GGC` (`C` wobble) | 34.0% | 23.0% | **28.2%** | **20.9%** | **14.9%** | **17.9%** | **18.8%** |
+| `GGG` (Sense G4 core) | 25.0% | **29.2%** | **2.9%** | **4.7%** | **6.9%** | **19.2%** | **30.6%** |
+| **Combined `GGT + GGA`** | 41.0% | 47.8% | **68.9%** | **74.4%** | **78.2%** | **62.8%** | **50.6%** |
+| **Proline (`CCN`) Count** | — | 236 | 236 | 203 | 239 | 127 | 127 |
+| `CCT` (`T` wobble) | 29.0% | 42.6% | **60.6%** | **63.1%** | **57.7%** | **32.3%** | **30.7%** |
+| `CCA` (`A` wobble) | 28.0% | 41.1% | **2.1%** | **16.3%** | **29.7%** | **55.1%** | **51.2%** |
+| `CCC` (Antisense G4) | 32.0% | 16.3% | **37.3%** | **20.7%** | **12.1%** | **9.4%** | **16.5%** |
+| `CCG` (`CpG` mutator) | 11.0% | 0.0% | **0.0%** | **0.0%** | **0.4%** | **3.1%** | **1.6%** |
+| **Combined `CCT + CCA`** | 57.0% | 83.7% | **62.7%** | **79.3%** | **87.4%** | **87.4%** | **81.9%** |
+| **Alanine `GCT` (`T` wobble)** | 26.0% | 42.3% | **75.4%** | **76.6%** | **67.8%** | **56.0%** | **40.0%** |
+| **G4Hunter ($w=25\text{ nt}$, $\ge 1.50$)** | | | | | | | |
+| Peak Sense $S_{\max}$ / Min Anti $S_{\min}$ | — | — | **1.12 / −1.88** | **1.32 / −1.96** | **1.40 / −2.16** | **1.40 / −1.36** | **1.60 / −1.32** |
+| Sense Stalls ($S \ge +1.50$) | 4.75±1.99 | 8.15±2.44 | **0** | **0** | **0** | **0** | **2** |
+| Total Stalls ($\vert{}S\vert{}\ge 1.50$; S / A) | 7.12±2.42 | 9.61±2.66 | **6** (0 / 6) | **1** (0 / 1) | **1** (0 / 1) | **0** (0 / 0) | **2** (2 / 0) |
+| **Sense Z-Score vs. Null C (`CpG`)** | — | 0.00 | **−3.34** | **−3.57** | **−3.94** | **−1.72** | **+0.14** |
+| **Two-Strand Z-Score vs. Null A** | 0.00 | — | **−0.46** | **−2.21** | **−2.61** | **−1.77** | **−0.10** |
+| **Two-Strand Z-Score vs. Null C (`CpG`)** | — | 0.00 | **−1.36** | **−3.30** | **−3.69** | **−2.05** | **−0.44** |
+
+: Live-validated NCBI RefSeq synonymous codon usage (1-decimal percentages from exact RefSeq counts; combined rows reflect pooled numerators) and G4Hunter ($w = 25\text{ nt}$, threshold $1.50$) suppression across split fibrillar collagens (*COL1A1*, *COL1A2*, *COL3A1*) versus single-helix-exon network collagens (*COL10A1* Exon 3, *COL8A1* Exon 5; $0$ internal helix introns), benchmarked against human exome background (Null A) and `CpG`-preserving Markov shuffles (Null C; $10,000$ permutations per locus from `data/table1_codon_g4_benchmark.csv`). {#tbl-codon-benchmark tbl-colwidths="[25,10,11,10,10,10,12,12]"}
+
+```{python}
+#| label: fig-codon-g4-benchmark
+#| fig-cap: "Live-validated two-scale protection and strand-resolved G-quadruplex suppression across human fibrillar (*COL1A1*, *COL1A2*, *COL3A1*) and single-helix-exon short-chain network (*COL10A1* Exon 3, *COL8A1* Exon 5) collagens (`data/table1_codon_g4_benchmark.csv`). (A) Glycine (`GGN`) synonymous codon usage comparing human exome (Null A) and `CpG`-preserving Markov expectations (Null C) against split 54-bp fibrillar collagens and single-helix-exon network collagens. (B) $10,000$-trial `CpG`-preserving Null C Monte Carlo $Z$-scores for sense-strand ($S \\ge +1.50$) and two-strand ($\\vert S\\vert \\ge 1.50$) G4Hunter stall windows."
+
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+df_t1 = pd.read_csv("../data/table1_codon_g4_benchmark.csv").set_index("gene")
+c1 = df_t1.loc["COL1A1"]
+genes = ["COL1A1", "COL1A2", "COL3A1", "COL10A1", "COL8A1"]
+
+loci = [
+    "Exome\nNull A",
+    "CpG-Matched\nNull C",
+    "COL1A1\n(Split)",
+    "COL1A2\n(Split)",
+    "COL3A1\n(Split)",
+    "COL10A1 Ex3\n(0 Introns)",
+    "COL8A1 Ex5\n(0 Introns)",
+]
+
+ggt = np.array([16.0, c1["null_c_pct_GGT"]] + [df_t1.loc[g, "pct_GGT"] for g in genes])
+gga = np.array([25.0, c1["null_c_pct_GGA"]] + [df_t1.loc[g, "pct_GGA"] for g in genes])
+ggc = np.array([34.0, c1["null_c_pct_GGC"]] + [df_t1.loc[g, "pct_GGC"] for g in genes])
+ggg = np.array([25.0, c1["null_c_pct_GGG"]] + [df_t1.loc[g, "pct_GGG"] for g in genes])
+
+col_loci = [
+    "COL1A1\n(Split)",
+    "COL1A2\n(Split)",
+    "COL3A1\n(Split)",
+    "COL10A1 Ex3\n(0 Introns)",
+    "COL8A1 Ex5\n(0 Introns)",
+]
+z_sense_c = np.array([df_t1.loc[g, "z_score_sense_null_c_cpg"] for g in genes])
+z_both_c = np.array([df_t1.loc[g, "z_score_null_c_cpg"] for g in genes])
+
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.6, 4.9), gridspec_kw={"width_ratios": [1.32, 1.0]})
+
+x1 = np.arange(len(loci))
+w = 0.58
+ax1.bar(x1, ggt, width=w, label="GGT (T wobble)", color="#1f77b4")
+ax1.bar(x1, gga, width=w, bottom=ggt, label="GGA (A wobble)", color="#5dade2")
+ax1.bar(x1, ggc, width=w, bottom=ggt + gga, label="GGC (C wobble)", color="#aeb6bf")
+ax1.bar(x1, ggg, width=w, bottom=ggt + gga + ggc, label="GGG (G4 core)", color="#d62728")
+
+ax1.set_xticks(x1)
+ax1.set_xticklabels(loci, fontsize=8.4)
+ax1.set_ylabel("Glycine (GGN) Synonymous Usage (%)", fontsize=10)
+ax1.set_ylim(0, 122)
+ax1.set_title("A. Glycine Wobble Partitioning & GGG Purge", fontsize=10.5, fontweight="bold")
+ax1.legend(loc="upper right", ncol=2, fontsize=8, frameon=True)
+ax1.spines["top"].set_visible(False)
+ax1.spines["right"].set_visible(False)
+
+x2 = np.arange(len(col_loci))
+bw = 0.35
+ax2.bar(x2 - bw/2, z_sense_c, width=bw, label="Sense Strand ($S \\geq +1.50$)", color="#117a65")
+ax2.bar(x2 + bw/2, z_both_c, width=bw, label="Two-Strand ($|S| \\geq 1.50$)", color="#566573")
+ax2.axhline(0.0, color="#2c3e50", linewidth=0.8)
+ax2.axhline(-1.96, linestyle=":", color="#7f8c8d", linewidth=1.1, label="$p = 0.05$ ($Z = -1.96$)")
+ax2.axhline(-3.29, linestyle="--", color="#c0392b", linewidth=1.1, label="$p = 0.001$ ($Z = -3.29$)")
+
+ax2.set_xticks(x2)
+ax2.set_xticklabels(col_loci, fontsize=8.4)
+ax2.set_ylabel("G4Hunter Stall-Window Z-Score (vs. CpG Null C)", fontsize=9.8)
+ax2.set_ylim(-4.8, 0.9)
+ax2.set_title("B. Strand-Resolved Non-B DNA Suppression", fontsize=10.5, fontweight="bold")
+ax2.legend(loc="lower right", fontsize=7.8, frameon=True)
+ax2.spines["top"].set_visible(False)
+ax2.spines["right"].set_visible(False)
+
+plt.tight_layout()
+plt.show()
+```
+
+@tbl-codon-benchmark and @fig-codon-g4-benchmark establish three quantitative conclusions directly from live RefSeq transcripts:
+
+1. **Controlling for `CpG` Mutability Sharpens Sense-Strand G4 Elimination in Split Fibrillar Collagens:** Under the `CpG`-preserving Markov shuffle (Null C), forbidding `GGC | GGN` boundary `CpG`s elevates expected `GGG` frequency from $25.0\%$ to **$27.9\%\text{--}29.5\%$** ($29.2\%$ in *COL1A1*) and increases expected sense-strand G4 stall windows from $4.60\text{--}5.44$ (Null A) to **$8.15\text{--}9.82$** (Null C). Yet `4 / 5` collagens (*COL1A1*, *COL1A2*, *COL3A1*, and *COL10A1*) eliminate **100% of sense-strand G4 stall windows ($0$ observed)**, with all three split fibrillar collagens achieving **$Z_{\text{sense}} = -3.34\text{ to }-3.94$ (one-sided $p = 4.2 \times 10^{-4}\text{ to }4.1 \times 10^{-5}$)** alongside $4\text{--}10\times$ depletion of `GGG` ($2.9\%\text{--}6.9\%$). On the antisense strand ($S \le -1.50$), `4 / 5` loci maintain $\le 1$ C-rich stall window ($0$ in *COL10A1* and *COL8A1*; $1$ each in *COL1A2* and *COL3A1*, yielding two-strand $Z = -3.30$ and $-3.69$), whereas *COL1A1* retains X-position `CCC` usage ($37.3\%$ in `GGN-CCC-CCN` triplets that avoid `CCC | GGN` `CpG`s, yielding $6$ antisense windows while keeping sense $S_{\max} = 1.12$).
+2. **Intronless *COL10A1* and *COL8A1* Partition Splice-Independent Replication/Ribostasis Selection from Micro-Exon Splicing-Silencer Selection:** Testing splice-site-free *COL10A1* Exon 3 and *COL8A1* Exon 5 reveals a clean biophysical dissociation. All five collagens enforce elevated **Proline `CCT + CCA` wobble bias ($62.7\%\text{--}87.4\%$ vs. $57.0\%$ exome baseline, reaching $81.9\%$ and $87.4\%$ in intronless *COL8A1* and *COL10A1*)** alongside **zero antisense C-rich G4 stall windows in both intronless network collagens** (*COL10A1* eliminates all two-strand $|S| \ge 1.50$ windows: $0$ observed vs. $3.12 \pm 1.52$ under Null C, **$Z = -2.05$, one-sided $p = 0.020$**). This splice-independent suppression of tandem `CCC-CCC` (`Pro-Hyp` at X–Y) reflects two coupled pressures shared by split and intronless collagens alike: (i) **DNA replication-fork stability**, preventing lagging-strand antisense `GGGGGG` G-quadruplexes from stalling $\text{Pol }\delta/\epsilon$ (reinforced by `CpG` deamination penalizing Y-position `CCC | GGN` boundaries under Null C, $83.7\%\text{--}87.4\%$ expected `CCT+CCA`), and (ii) **co-translational ribostasis**, preventing ribosomal peptidyl-transferase stalling and $+1$ frameshifting across consecutive `CCC` codons during **eIF5A-dependent** polyproline elongation. By contrast, without internal splice junctions (and with $8$ register-breaking imperfections keeping $I_{\text{seq}}^{\max} \le 60.0\% < I_{\text{MEPS}}$), glycine `GGG` usage remains **$19.2\%$** in *COL10A1* ($Z_{\text{sense}} = -1.72$) and **$30.6\%$** in *COL8A1* (matching its Null C expectation of $28.4\%$, yielding $2$ sense stalls, $Z_{\text{sense}} = +0.14$, two-strand $Z = -0.44$). In constitutive $54\text{-bp}$ **Phase 0–0** fibrillar cassettes, `GGG` acts **simultaneously** as a sense-strand G4 core ($S \ge +1.50$) and an **hnRNP F/H poly-G Exonic Splicing Silencer (ESS)** whose activation skips an in-frame $54\text{-bp}$ cassette, evades UPF1-mediated NMD, and poisons $75.0\%\text{--}87.5\%$ of assembled procollagen trimers—driving the $4\text{--}10\times$ purge of `GGG` ($2.9\%\text{--}6.9\%$) uniquely in split fibrillar micro-exons.
+3. **Clinical Corollary ("Silent" Synonymous Variants and Phase 0–0 Procollagen Suicide):** Because the triple-helical exons of *COL1A1* and *COL3A1* are symmetric **Phase 0–0** cassettes [@patthy1987intron], any synonymous `GGT` $\to$ `GGG` or `CCT` $\to$ `CCC` variant that nucleates a local G4/ESS and triggers in-frame 54-bp exon skipping evades UPF1-mediated Nonsense-Mediated Decay (NMD), retains the C-terminal NC1 trimerization clasp, and poisons $75.0\%$ (*COL1A1*) to $87.5\%$ (*COL3A1*) of assembled trimers [@prockop1989type]. Conversely, therapeutic rescue of dominant-negative Phase 0–0 exon skips requires allele-selective conversion into an NMD-sensitive null allele (via cryptic internal `G | GT` Phase 1 $\to$ Phase 0 frame-breaking splice redirection or RNase H1 gapmer cleavage of the mutant `Exon[k-1]::Exon[k+1]` neo-junction).
+
+## Syntactic Bifurcation of Intron-Buffered Exons: Phase 0–0 Rods vs. Phase 1–1 Articulated Networks
+
+Retaining long introns ($d_{\text{intron}} > L_c$) between short repetitive exons ($b < L_c$) concentrated recombination breakpoints within introns, channeling domain amplification along László Patthy’s two mutually exclusive symmetric phase pathways [@patthy1987intron; @patthy1999genome]:
+
+* **Phase 0–0 Continuous Rods:** Fibrillar collagens utilize Phase 0–0 boundaries (`NNN | GGT-X-Y ... | NNN`) so intronic unequal crossing-over duplicates or deletes integral 54-bp cassettes without mutating mandatory axial glycines.
+* **Phase 1–1 Articulated Scaffolds:** Vertebrate **elastin** (*ELN*, $33$ exons in MANE Select `NM_000501.4` within the $34\text{-exon}$ human locus; Exons 2–33 coding mean $b = 65.4\text{ bp}$), **titin’s PEVK spring** (mean $b = 83.2\text{ bp}$), **fibronectin**, **laminins**, and the **hemostatic serine proteases** (Factors VII, IX, X, XII, tPA, and Plasminogen) [@patthy1985evolution] converged on symmetric **Phase 1–1** modules (`G | GN ... G |`). Because the `MAG | G` proto-splice site bisects Glycine codons after nucleotide 1, duplicating or shuffling Phase 1–1 modules automatically regenerates flexible **Glycine (`GGN`) hinges** at every domain junction.
+
+---
+
+# Sequence-Entropy Desynchronization ($I_{\text{seq}} < I_{\text{MEPS}}$): Intra-Genic and Intra-Family Split Controls
+
+To test whether @eq-slippage-rate and @eq-fork-kernel predict precisely when a genome can dispense with sub-Okazaki introns and expand a repetitive mechanical domain into a single multi-kilobase exon ($b/L_c \gg 1$), we analyzed **three natural split controls** that hold gene family or transcriptional unit constant (@tbl-13-locus-benchmark; @fig-phase-diagram).
+
+## Intra-Genic Split Control I: Human Titin (*TTN*) PEVK Spring vs. Exon 326
+
+Human titin (*TTN*, 2q31.2; `NM_001267550.2`) eliminates inter-locus confounders (replication timing, chromatin state, and transcription rate) by housing two distinct repetitive spring architectures inside a single transcript:
+
+1. **I-Band PEVK Entropic Spring (High Identity $\implies$ Sub-Okazaki Partitioning):** Encodes tandem 28-residue repeats biased toward Pro, Glu, Val, and Lys ($L_{\text{unit}} \approx 84\text{ bp}$, $\Lambda_{\text{unit}} = 0.47 < 1$) exhibiting **$I_{\text{seq}}^{\text{mean}} = 69.8\%$ and $I_{\text{seq}}^{\max} = 100.0\% > I_{\text{MEPS}}$** across $180\text{-bp}$ sliding windows. To prevent adjacent homologous repeats from coexisting inside one $180\text{-bp}$ Okazaki bubble, *TTN* partitions PEVK into symmetric Phase 1–1 micro-exons averaging **$b = 83.2\text{ bp}$ ($b/L_c = 0.46 < 1$)**, maintaining $<5\%$ genomic copy polymorphism while enabling RBM20-regulated alternative splicing.
+2. **A-Band Super-Repeat (Exon 326 — Sequence Divergence $\implies$ 17.1-kb Single Exon):** Immediately downstream in the same pre-mRNA, **Exon 326** spans **$b = 17,106\text{ bp}$ ($b/L_c = 95.03$)** as a single uninterrupted exon encoding $\sim 150$ globular Immunoglobulin (Ig) and Fibronectin Type III (Fn3) $\beta$-sandwich domains ($L_{\text{unit}} \approx 285\text{ bp}$, $\Lambda_{\text{unit}} = 1.58 > 1$). Despite sharing a conserved 3D $\beta$-sheet fold, mean pairwise $180\text{-bp}$ off-diagonal nucleotide identity across adjacent domains has diverged to **$I_{\text{seq}}^{\text{mean}} = 51.7\% \ll I_{\text{MEPS}}$**. Because the replisome responds to DNA homology rather than protein fold, it copies Exon 326 as an aperiodic sequence ($<2\%$ structural length polymorphism).
+
+## Intra-Genic Split Control II: Human Epidermal Keratin 10 (*KRT10* / *KRT1*)
+
+Type I **Keratin 10** (*KRT10*, `NM_000421.5`, 8 coding exons) and its Type II partner **Keratin 1** (*KRT1*, 9 exons) form obligate heterodimers ($m = 2$, $P_{\text{poison}} = 75\%$) and cross directly from Regime II into Regime IV within the same gene:
+
+* **Central Coiled-Coil Rod (*KRT10* Internal Exons 2–6 — Dual-Locked):** The $\sim 310\text{-aa}$ $\alpha$-helical rod encodes a 7-residue hydrophobic heptad $(a\text{-}b\text{-}c\text{-}d\text{-}e\text{-}f\text{-}g)_n$ using non-homologous hydrophobic codons (`CTN`, `ATY`, `GTN`, `ATG`), yielding **$I_{\text{seq}}^{\text{mean}} = 38.3\%$ ($I_{\text{seq}}^{\max} = 41.1\% \ll I_{\text{MEPS}}$)**, reinforced by sub-Okazaki internal exons (**mean $b = 149.2\text{ bp}$, $b/L_c = 0.83 < 1$**). Result: **$0.0\%$ benign length polymorphism** (1-codon indels cause dominant-negative Epidermolytic Ichthyosis).
+* **Terminal V2 Glycine-Loop Exon (*KRT10* Exon 7 / *KRT1* Exon 9 — Threshold Crossover):** The C-terminal V2 tail occupies a single **$b = 375\text{-bp}$ coding exon in *KRT10* ($b/L_c = 2.08 > 1$; Exon 8 carries only 7 bp + 3'-UTR)** of GC-rich $[\text{GGGX}]_n$ repeats ($L_{\text{unit}} = 12\text{--}30\text{ bp}$, $\Lambda_{\text{unit}} = 0.17$, **$I_{\text{seq}}^{\max} = 72.8\% > I_{\text{MEPS}}$**, $I_{\text{seq}}^{\text{mean}} = 69.0\%$). Crossing $b/L_c > 1$ and $I_{\text{seq}} > 70\%$ triggers frequent germline slippage: **30.8% of healthy humans** carry $1\times$ ($16.5\%$) or $2\times$ ($14.3\%$) tandem 30-bp (`c.1654_1683`) insertions in *KRT10* V2 (up to $114\text{-bp}$ benign variations) [@korge1992extensive], alongside common 21-bp indels (`rs267607656`) in *KRT1* Exon 9. This polymorphism is benign because V2 loops interact via non-stoichiometric **$m = 1$ Velcro contacts ($P_{\text{poison}} = 0\%$)** and *KRT1/10* transcription is repressed in dividing basal stem cells, activating only upon mitotic exit (**TRC Avoidance**).
+
+## Intra-Family Split Control III: Split Fibrillar Collagens (*COL1A1/3A1*) vs. Single-Exon Network Collagens (*COL10A1* and *COL8A1*)
+
+A decisive intra-family test is posed by the vertebrate short-chain hexagonal-network collagens: **Type X (*COL10A1*, `NM_000493.4`)** and **Type VIII (*COL8A1*, `NM_001850.5`)**. Like fibrillar collagens, *COL10A1* and *COL8A1* assemble into obligate trimers ($m = 3$), and *COL8A1* is actively transcribed in proliferating corneal endothelial and vascular smooth muscle cells. Yet *COL10A1* Exon 3 encodes its entire 463-aa (**$b = 1,389\text{ bp}$, $b/L_c = 7.72$**) triple helix inside a single uninterrupted exon [@thomas1991human], and *COL8A1* Exon 5 similarly houses its entire 454-aa (**$b = 1,362\text{ bp}$, $b/L_c = 7.57$**) triple helix in one giant coding exon [@muragaki1991complete].
+
+Why do *COL10A1* and *COL8A1* survive without internal introns while an intronless *COL1A1* gene would collapse? Quantitative 180-bp sliding-window alignment directly confirms two synergistic sequence-desynchronization mechanisms:
+
+1. **Eight Conserved Register-Breaking Imperfections:** Whereas *COL1A1* contains 338 uninterrupted, phase-pure `Gly-X-Y` triplets (to maintain rigid $67\text{-nm}$ D-staggered tensile fibrils), automated register scanning across live RefSeq sequences verifies that **both *COL10A1* and *COL8A1* contain exactly 8 conserved non-triplet imperfections (`Gly-X` $6\text{-bp}$ doublets and `Gly-X-Y-X-Y` $15\text{-bp}$ insertions)** that introduce flexible kinks required for hexagonal Descemet and cartilage lattice geometry [@thomas1991human; @muragaki1991complete]. At the DNA level, these 8 phase shifts partition the $1,362\text{--}1,389\text{-bp}$ coding sequence into 9 irregular sub-blocks ($\sim 66\text{--}240\text{ bp}$, mean $\sim 150\text{ bp}$) whose `GGN` glycine registers are out of phase with adjacent segments.
+2. **Sub-MEPS Off-Diagonal Nucleotide Identity ($I_{\text{seq}}^{\max} \le 60\%$):** Combined with higher X/Y amino acid entropy (charged Glu, Lys, Gln and branched Leu, Ile, Val), sliding a $180\text{-bp}$ Okazaki window across *COL10A1* Exon 3 and *COL8A1* Exon 5 yields mean off-diagonal nucleotide identities of **$52.5\%$ (*COL10A1*)** and **$54.7\%$ (*COL8A1*)**, with maximum off-diagonal $180\text{-bp}$ identity peaking at **$56.1\%$ (*COL10A1*)** and **$60.0\%$ (*COL8A1*)**—strictly **10 to 14 percentage points below $I_{\text{MEPS}} \approx 70\%$**. Consistent with complete immunity to intra-fork homologous slippage, $>95\%$ of human Schmid Metaphyseal Chondrodysplasia (*COL10A1*) mutations map to C-terminal NC1 folding substitutions/truncations with zero recurrent triple-helical repeat deletions (reinforced in *COL10A1* by post-mitotic hypertrophic chondrocyte expression).
+
+---
+
+# Escape Mechanisms in Multi-Kilobase High-Identity Exons: Repeat-Unit Scaling ($\Lambda_{\text{unit}} > 1$) and TRC-Gated Coacervation
+
+## Repeat-Unit Scaling Beyond the Okazaki Window ($\Lambda_{\text{unit}} > 1$) & Compact Monomer Cross-Linking
+
+Human profilaggrin (**Filaggrin, *FLG* Exon 3**, `NM_002016.2`) encodes **$b = 12,048\text{ bp}$ of uninterrupted CDS ($b/L_c = 66.93$; $12,583\text{ bp}$ including $3'$-UTR in $12,793\text{-bp}$ full-length spliced mRNA)** comprising 10–12 tandem repeats reaching **$I_{\text{seq}}^{\max} = 100.0\%$ ($I_{\text{seq}}^{\text{mean}} = 64.5\%$)**, yet exhibits zero mitotic intra-fork deletion in dividing basal epidermal stem cells. Evaluating the repeat-unit-to-Okazaki ratio (@eq-fork-kernel) explains this mitotic stability: each filaggrin monomer spans 324 amino acids (**$L_{\text{unit}} = 972\text{ bp}$**), giving:
+
+$$
+\Lambda_{\text{unit}}(\text{FLG}) = \frac{L_{\text{unit}}}{L_c} = \frac{972\text{ bp}}{180\text{ bp}} = \mathbf{5.40 > 1}
+$$ {#eq-flg-ratio}
+
+Because each internally aperiodic $972\text{-bp}$ repeat monomer is more than five times wider than the $180\text{-bp}$ eukaryotic Okazaki bubble, two homologous registers never coexist as single-stranded DNA within the same mitotic replication fork, confining *FLG* copy variation to meiotic unequal crossover (10-, 11-, and 12-repeat alleles) while post-mitotic granular-layer expression eliminates S-phase TRCs. An alternative compact-locus solution is exemplified by scallop **abductin** (*Argopecten irradians*, `AF026845.1`) [@cao1997molecular], which encodes its `[FGGMGGGNAG]` elastomer as a miniature secreted monomer ($b \approx 290\text{ bp}$ core, $I_{\text{seq}}^{\max} = 76.1\%$) that polymerizes covalently outside the cell.
+
+## Transcription–Replication Conflict (TRC) Avoidance and Polydisperse Coacervation ($m = 1$) in Secreted Silks and Byssus
+
+Arthropod silks—spider dragline **MaSp1** (*Latrodectus hesperus* genomic clone `EF595246.1`, single-exon CDS $b = 9,390\text{ bp}$, $b/L_c = 52.17$, $L_{\text{unit}} \approx 105\text{ bp}$, $\Lambda_{\text{unit}} = 0.58 < 1$, $I_{\text{seq}}^{\text{mean}} = 87.9\%$, $I_{\text{seq}}^{\max} = 100.0\%$) [@ayoub2007blueprint] and silkworm heavy-chain fibroin (**Fib-H** Exon 2, *Bombyx mori*, `AF226688.1`, $b = 15,750\text{ bp}$, $b/L_c = 87.50$, $L_{\text{unit}} = 18\text{ bp}$, $\Lambda_{\text{unit}} = 0.10 \ll 1$, $I_{\text{seq}}^{\text{mean}} = 86.3\%$, $I_{\text{seq}}^{\max} = 100.0\%$) [@zhou2000fine]—alongside mussel byssal collagens (**preCol-D**, *Mytilus edulis*, `AF029249.1`, mean $b \approx 680\text{ bp}$, $I_{\text{seq}}^{\max} = 70.6\%$) [@qin1997tough] violate all three fork-suppression gates ($b/L_c \gg 1$, $\Lambda_{\text{unit}} < 1$, $I_{\text{seq}}^{\max} > 70\%$).
+
+Two physical distinctions explain why recombinant *E. coli* deletes a 9.4-kb *MaSp1* construct within 20 generations whereas native spiders, silkworms, and mussels propagate these loci stably across evolution:
+
+1. **Okazaki Window Width ($1,500\text{ nt}$ vs. $180\text{ nt}$) + Temporal TRC Gating:** Proliferating bacteria expose $L_c^{\text{prok}} \approx 1,500\text{ nt}$ of lagging-strand ssDNA ($\Lambda_{\text{unit}} \approx 0.07$, exposing $\sim 14$ identical repeats simultaneously) *while actively transcribing the construct* ($J_{\text{txn}}^{\text{S-phase}} \gg 0$), driving R-loop fork collapse. In native arthropods and mollusks, *MaSp1*, *Fib-H*, and *preCol-D* remain **transcriptionally silent in closed chromatin throughout germline and embryonic mitosis ($J_{\text{txn}}^{\text{S-phase}} = 0$)**, activating massive transcription only after permanent cell-cycle exit (including **400,000n endopolyploid *Bombyx* posterior silk gland nuclei**).
+2. **Germline VNTR Polymorphism Absorbed by $m = 1$ Assembly ($P_{\text{poison}} = 0\%$):** Silent germline replication and meiosis still generate rampant length polymorphism—$1,500\text{ to }>2,500\text{-bp}$ allelic differences in *Fib-H* and *MaSp1*, and $9+$ wild size alleles in *preCol-D*. Unlike $m = 3$ interstitial collagen, *MaSp1* spins from an extracellular **liquid-crystalline coacervate ($m = 1$)**, while *Fib-H* assembles its 2.3-MDa `6:6:1` elementary unit (`6 Fib-H : 6 Fib-L : 1 P25`) strictly via conserved non-repetitive N- and C-terminal domains, rendering central repeat length polymorphism benign (@tbl-13-locus-benchmark; @fig-phase-diagram).
+
+| # | Locus & System (Accession) | Exon $b$ (Modal / Mean) | $b / L_c$ | $L_{\text{unit}}$ ($\Lambda_{\text{unit}}$) | Off-Diag. $I_{\text{seq}}$ (Mean / Max) | Poisoning ($P_{\text{poison}}$) | S-Phase TRC Exposure | Length Polymorphism |
+|:-:|:---|---:|---:|:---|---:|---:|:---|:---|
+| **1** | **Human *COL1A1*** (`NM_000088.4`, Ex 6–48) | 54 bp (77.7 mean) | 0.30 | 54 bp ($0.30$) | **61.1% / 67.2%** | **75.0%** ($m=2$) | High (Osteoblasts) | **0.0%** benign; skip $\to$ OI |
+| **2** | **Human *COL3A1*** (`NM_000090.4`, Ex 6–48) | 54 bp (76.6 mean) | 0.30 | 54 bp ($0.30$) | **58.4% / 63.3%** | **87.5%** ($m=3$) | High (VSMCs) | **0.0%** benign; skip $\to$ vEDS |
+| **3** | **Human *ELN*** (`NM_000501.4`, Ex 2–33) | 65.4 bp | 0.36 | 18 bp ($0.10$) | **49.7% / 70.6%** | Covalent net | High (VSMCs) | **$<2\%$** copy polymorphism |
+| **4** | **Human *TTN* PEVK** (*Ctrl 1A*, `NM_001267550.2`) | 83.2 bp | 0.46 | 84 bp ($0.47$) | **69.8% / 100.0%** | Sarcomeric | Moderate | **$<5\%$** copy polymorphism |
+| **5** | **Human *TTN* Ex 326** (*Ctrl 1B*, `NM_001267550.2`) | 17,106 bp (1 Ex) | 95.03 | 285 bp ($1.58$) | **51.7% / 76.1%** | Sarcomeric | Same *TTN* locus | **$<2\%$** ($I_{\text{seq}}^{\text{mean}} < I_{\text{MEPS}}$) |
+| **6** | **Human *KRT10* Rod** (*Ctrl 2A*, `NM_000421.5` Ex 2–6) | 149.2 bp (5 Ex) | 0.83 | 21 bp ($0.12$) | **38.3% / 41.1%** | **75.0%** ($m=2$) | High (Basal / early) | **0.0%** benign; indel $\to$ EI |
+| **7** | **Human *KRT10* V2 Tail** (*Ctrl 2B*, `NM_000421.5` Ex 7) | 375 bp (1 Ex) | 2.08 | 30 bp ($0.17$) | **69.0% / 72.8%** | **0%** ($m=1$) | Zero (Suprabasal) | **30.8%** carry 30–60 bp ins. |
+| **8** | ***COL10A1* Ex 3** (*Ctrl 3A*, `NM_000493.4`, 8 imp.) | 1,389 bp (1 Ex) | 7.72 | Irreg. (~150 bp) | **52.5% / 56.1%** | **87.5%** ($m=3$) | Zero (Hypertrophic) | **0.0%** repeat del. ($<I_{\text{MEPS}}$) |
+| **9** | ***COL8A1* Ex 5** (*Ctrl 3B*, `NM_001850.5`, 8 imp.) | 1,362 bp (1 Ex) | 7.57 | Irreg. (~150 bp) | **54.7% / 60.0%** | **87.5%** ($m=3$) | Moderate (VSMC / Cornea) | **0.0%** repeat del. ($<I_{\text{MEPS}}$) |
+| **10** | **Scallop *Abductin*** (`AF026845.1`) | 290 bp (core) | 1.61 | 30 bp ($0.17$) | **72.0% / 76.1%** | **0%** ($m=1$) | Acellular hinge | **~18%** (5–10 aa indels) |
+| **11** | **Mussel *preCol-D*** (`AF029249.1`) | 680 bp (mean) | 3.78 | 24 bp ($0.13$) | **62.0% / 70.6%** | **0%** ($m=1$) | Zero (Foot gland) | **9+ wild size alleles** |
+| **12** | **Human *FLG* Ex 3** (*Unit Ctrl*, `NM_002016.2`) | 12,048 bp CDS | 66.93 | **972 bp ($5.40$)** | **64.5% / 100.0%** | **0%** ($m=1$) | Zero (Granular) | **0% mitotic**; meiotic 10–12x |
+| **13** | **Spider *MaSp1* / Silkworm *Fib-H*** (`EF595246.1` / `AF226688.1`) | 9,390–15,750 bp | 52.2–87.5 | 18–105 bp | **86.3–87.9% / 100.0%** | **0%** ($m=1$) | Zero (Post-mitotic) | **96–98%** (1.5–2.5 kb $\Delta$) |
+
+: Live-validated 13-locus NCBI RefSeq/GenBank benchmark ($L_c = 180\text{ bp}$) across all four structural genome regimes (`data/table2_13_loci_phase_diagram.csv` and `data/validation_summary.json`), incorporating three split controls (*TTN* PEVK vs. Exon 326; *KRT10* Rod vs. Exon 7 V2 Tail; Split Fibrillar *COL1A1/3A1* vs. Condensed Network *COL10A1/COL8A1*). {#tbl-13-locus-benchmark tbl-colwidths="[4,16,12,9,10,12,11,12,14]"}
+
+```{python}
+#| label: fig-phase-diagram
+#| fig-cap: "Live-validated 13-locus phase diagram across Exon-to-Okazaki Length Ratio ($b / L_c$, $L_c = 180\\text{ bp}$) and 180-bp Off-Diagonal DNA Identity ($I_{\\text{seq}}\\%$), from `data/table2_13_loci_phase_diagram.csv` and `data/validation_summary.json`. Marker area scales linearly with population length polymorphism ($\\%$). Dashed grey lines denote physical thresholds $b / L_c = 1.0$ and $I_{\\text{MEPS}} = 70\\%$; dotted arrows trace the three split controls: (1) *TTN* PEVK $\\to$ *TTN* Exon 326, (2) *KRT10* Rod $\\to$ *KRT10* Exon 7 V2 Tail, and (3) Fibrillar *COL1A1* $\\to$ Network *COL10A1*/*COL8A1*."
+
+import json
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+df_t2 = pd.read_csv("../data/table2_13_loci_phase_diagram.csv").set_index("locus_key")
+with open("../data/validation_summary.json", "r", encoding="utf-8") as fh:
+    val_sum = json.load(fh)
+masp1 = val_sum["spider_MaSp1_EF595246_crosscheck"]
+
+style_map = {
+    "COL1A1_helix":    ("COL1A1 (54bp)",     "#1f77b4", "o", (8, -2),   "left"),
+    "COL3A1_helix":    ("COL3A1 (54bp)",     "#1f77b4", "o", (8, -10),  "left"),
+    "ELN_all":         ("ELN (33 Ex)",       "#1f77b4", "o", (8, 5),    "left"),
+    "TTN_PEVK":        ("TTN PEVK",          "#1f77b4", "o", (8, 5),    "left"),
+    "TTN_Exon326":     ("TTN Exon 326",      "#117a65", "s", (-10, -14),"right"),
+    "KRT10_Rod":       ("KRT10 Rod",         "#117a65", "s", (8, -4),   "left"),
+    "KRT10_V2_Tail":   ("KRT10 V2 Tail",     "#d62728", "o", (8, 8),    "left"),
+    "COL10A1_Exon3":   ("COL10A1 Ex3",       "#117a65", "D", (8, -11),  "left"),
+    "COL8A1_Helix":    ("COL8A1 Ex5",        "#117a65", "D", (8, 6),    "left"),
+    "Abductin":        ("Abductin",          "#e67e22", "o", (8, 7),    "left"),
+    "preCol_D":        ("Mussel preCol-D",   "#d62728", "o", (10, -13), "left"),
+    "FLG_Exon3":       ("FLG Ex3 ($L_u=972$)", "#8e44ad", "^", (0, 14), "center"),
+    "Silks_MaSp1_FibH":("Silkworm Fib-H",    "#d62728", "o", (14, -4),  "left"),
+}
+
+fig, ax = plt.subplots(figsize=(10.8, 6.0))
+ax.axvline(1.0, linestyle="--", color="#566573", linewidth=1.3)
+ax.axhline(70.0, linestyle="--", color="#566573", linewidth=1.3)
+
+for key, (label, col, mk, (ox, oy), ha) in style_map.items():
+    r = df_t2.loc[key]
+    x = float(r["b_over_Lc"])
+    y = float(r["reported_I_seq_pct"])
+    poly = float(r["polymorphism_pct"])
+    size = 75 + 3.2 * poly
+    ax.scatter(x, y, s=size, c=col, marker=mk, alpha=0.88, edgecolors="black", linewidth=0.8, zorder=4)
+    ax.annotate(label, (x, y), textcoords="offset points", xytext=(ox, oy), ha=ha, fontsize=8.3, fontweight="medium")
+
+# Add Spider MaSp1 (EF595246.1) cross-check point
+mx, my = float(masp1["b_over_Lc"]), float(masp1["max_180bp_offdiag_id_pct"])
+ax.scatter(mx, my, s=75 + 3.2 * 96.0, c="#d62728", marker="o", alpha=0.88, edgecolors="black", linewidth=0.8, zorder=4)
+ax.annotate("Spider MaSp1", (mx, my), textcoords="offset points", xytext=(-15, -4), ha="right", fontsize=8.3, fontweight="medium")
+
+# Split-control trajectory arrows using exact live coordinates
+arrow_kw = dict(arrowstyle="->", color="#34495e", lw=1.2, ls=":")
+ax.annotate(
+    "",
+    xy=(df_t2.loc["TTN_Exon326", "b_over_Lc"], df_t2.loc["TTN_Exon326", "reported_I_seq_pct"]),
+    xytext=(df_t2.loc["TTN_PEVK", "b_over_Lc"], df_t2.loc["TTN_PEVK", "reported_I_seq_pct"]),
+    arrowprops=arrow_kw,
+)
+ax.annotate(
+    "",
+    xy=(df_t2.loc["KRT10_V2_Tail", "b_over_Lc"], df_t2.loc["KRT10_V2_Tail", "reported_I_seq_pct"]),
+    xytext=(df_t2.loc["KRT10_Rod", "b_over_Lc"], df_t2.loc["KRT10_Rod", "reported_I_seq_pct"]),
+    arrowprops=arrow_kw,
+)
+ax.annotate(
+    "",
+    xy=(df_t2.loc["COL10A1_Exon3", "b_over_Lc"], df_t2.loc["COL10A1_Exon3", "reported_I_seq_pct"]),
+    xytext=(df_t2.loc["COL1A1_helix", "b_over_Lc"], df_t2.loc["COL1A1_helix", "reported_I_seq_pct"]),
+    arrowprops=arrow_kw,
+)
+
+ax.set_xscale("log")
+ax.set_xlim(0.18, 320)
+ax.set_ylim(28, 112)
+ax.set_xlabel("Exon-to-Okazaki Length Ratio ($b / L_c$, where $L_c = 180$ bp, log scale)", fontsize=10.5)
+ax.set_ylabel("180-bp Off-Diagonal DNA Identity ($I_{\\mathrm{seq}}$ %)", fontsize=10.5)
+ax.set_title("Four-Quadrant Structural Genome Phase Diagram Across 13 Live-Validated Loci", fontsize=11.5, fontweight="bold")
+
+ax.text(0.20, 107.5, "Regime I: Sub-Okazaki Buffered\n($b / L_c < 1$; $m \\geq 2$ or High TRC)", fontsize=8.3, color="#1f77b4", fontweight="bold", va="top")
+ax.text(9.5, 33.0, "Regime II: Sequence-Desynchronized\n($I_{\\mathrm{seq}} < 70\\%$ MEPS; Zero Repeat Slip)", fontsize=8.3, color="#117a65", fontweight="bold")
+ax.text(1.35, 107.5, "Regime III/IV: Super-Okazaki High-Identity\n(FLG: $L_{\\mathrm{unit}} > L_c$ | Silks/Tails: $m=1$ + TRC Avoidance)", fontsize=8.3, color="#c0392b", fontweight="bold", va="top")
+
+ax.spines["top"].set_visible(False)
+ax.spines["right"].set_visible(False)
+plt.tight_layout()
+plt.show()
+```
+
+---
+
+# Exhaustive Whole-Exome Proof Across All 3,000 Human Giant Coding Exons (UTRs Stripped)
+
+A potential critique of targeted 13-locus case studies is selection bias: do unexamined multi-kilobase exons elsewhere in the human coding genome routinely violate the Structural Error Threshold? To test @eq-slippage-rate through @eq-poison exhaustively without ascertainment bias, we stripped all $5'$ and $3'$ untranslated regions (UTRs) from the entire GRCh38 MANE Select v1.4 transcriptome ($19,226$ primary-chromosome transcripts matched identically to `MANE.GRCh38.v1.4.ensembl_rna.fna.gz`, yielding **$191,797$ pure coding exon blocks**; `scripts/audit_mane_giant_cds_exons.py`).
+
+Stripping UTRs sharpens the genome-wide coding-exon quantization (@fig-mane-cds-clean): `Internal_CDS` exons ($n = 155,487$) retain **$43.34\%$** ($67,392$) inside the $110\text{--}185\text{ bp}$ mononucleosome/Okazaki band (median **$123.0\text{ bp}$**, IQR $89.0\text{--}164.0\text{ bp}$), while `Last_3prime_CDS` exons ($n = 17,084$) collapse from a raw median of $1,470\text{ bp}$ (UTR-inflated) down to **$152.0\text{ bp}$** (IQR $92.0\text{--}263.0\text{ bp}$; **$28.99\%$** in band), and `First_5prime_CDS` exons ($n = 17,084$) compress to a median of **$108.0\text{ bp}$** (IQR $58.0\text{--}202.0\text{ bp}$; **$21.24\%$** in band). Only intronless single-coding-exon genes (`Single_Exon_Gene`, $n = 1,076$, median $939.0\text{ bp}$; `Single_Coding_Exon_MultiUTR`, $n = 1,066$, median $948.0\text{ bp}$) systematically populate the $\sim 1\text{ kb}$ regime.
+
+![Pure coding-sequence (CDS) exon length distributions across all 191,797 GRCh38 MANE Select v1.4 coding exons after stripping $5'$ and $3'$ UTRs. Even terminal $5'$ (median $108\text{ bp}$) and $3'$ (median $152\text{ bp}$) coding exons compress sharply below the $180\text{ bp}$ lagging-strand Okazaki limit ($L_c$), leaving single-exon genes (peaking near $\sim 940\text{ bp}$, predominantly GPCRs and histones) as the primary genome-wide exception. Probability density curves and legend sample sizes reflect plotted exons with $\text{CDS} \ge 20\text{ bp}$ ($n = 155,149$ internal, $15,793$ $5'$ first, $16,518$ $3'$ last, and $1,076$ intronless single-exon genes; excluding $2,195$ micro-coding segments $< 20\text{ bp}$ and $1,066$ multi-UTR single-CDS transcripts included in the $191,797$-exon totals).](../figures/fig_mane_cds_quantization_clean.png){#fig-mane-cds-clean width=100%}
+
+We next extracted every human canonical coding exon with pure **$\text{CDS length} > 1,000\text{ bp}$ ($n = 3,000$ exons across $2,849$ unique MANE Select transcripts; $b/L_c > 5.56$)**, scanned every exon via exact prefix-sum $180\text{-bp}$ lag autocorrelation across all lags $\Delta \ge 9\text{ bp}$ to determine $I_{\text{seq}}^{\max}$, the minimum high-identity repeat lag $L_{\text{unit}} = \Delta_{\min}$ ($I_{\text{seq}} \ge 70\%$), and $\Lambda_{\text{unit}} = L_{\text{unit}} / 180$, and joined all $3,000$ giant exons against gnomAD v4.1 loss-of-function (`LOEUF`, `pLI`) and missense (`mis_oe`) constraint metrics (@tbl-giant-cds-audit).
+
+| Giant-Exon Regime ($\text{CDS} > 1,000\text{ bp}$) | Exons ($n$) | Share (%) | LOEUF ($n$) | Median LOEUF (IQR) | Dominant Gene Families & Flagship Loci |
+|:---|---:|---:|---:|:---:|:---|
+| **Class A — Regime II** ($I_{\text{seq}}^{\max} < 70\%$, Aperiodic / Desynchronized) | 2,457 | **81.90%** | 2,204 | **0.758** (0.472–1.116) | **6 / 6 giant human collagens** (*COL8A1* $65.0\%$, *COL8A2* $57.8\%$, *COL10A1* $57.2\%$ full-exon; *COL27A1* $43.9\%$, *COL24A1* $40.0\%$ Ex 3 TSPN; *COLEC12* $45.6\%$); aperiodic large scaffolds |
+| **Class B — Regime III** ($I_{\text{seq}}^{\max} \ge 70\%$, $L_{\text{unit}} > 180\text{ bp}$, $\Lambda_{\text{unit}} > 1$) | 28 | **0.93%** | 26 | **0.765** (0.579–1.018) | *UBC* ($L_u=228$, $\Lambda=1.27$, LOEUF $0.490$), *PLEC* Ex 31 ($1,431$, $7.95$) & Ex 32 ($729$, $4.05$), *DSP* ($468$, $2.60$), *EPPK1* ($960$, $5.33$), *FLG* ($972$, $5.40$), *AHNAK2* ($474$, $2.63$), 5 S/G2/M scaffolds (*KNL1*, *CENPF*, *ASPM*, *MKI67*, *SGO2*), *TTN* Ex 326 ($3,246$, $18.03$) |
+| **Class C — Regime IV Candidates** ($I_{\text{seq}}^{\max} \ge 70\%$, $L_{\text{unit}} \le 180\text{ bp}$, $\Lambda_{\text{unit}} \le 1$) | 515 | **17.17%** | 462 | **1.165** (0.869–1.490) | **346 ($67.2\%$)** tandem 84-bp $\text{C}_2\text{H}_2$ ZNF arrays (+3 non-canonical ZNFs); **23** mucin/PTS brushes (**14** *MUC*, *ACAN*, *PRG4* + **9** sialomucins/gels); **11** epidermal/hair barrier (**7** EDC [*HRNR*, *FLG2*, *TCHH*, *IVL*, *RPTN*, *SBSN*, *CRNN*] + **4** *KRTAP*); *DSPP* Ex 4; *AHNAK* ($L_u=180.0$); **0 collagens**; **0 / 515** S-phase $m \ge 2$ multimers |
+
+: Exhaustive whole-exome regime classification and gnomAD v4.1 LOEUF constraint across all 3,000 GRCh38 MANE Select v1.4 human coding exons with pure $\text{CDS} > 1,000\text{ bp}$ (in `data/`: `mane_v14_giant_cds_audit.csv`, `mane_v14_high_identity_hits.csv`). Class C short-unit high-identity exons exhibit sharply relaxed loss-of-function constraint compared to Class A desynchronized exons (Mann–Whitney $U = 2.978 \times 10^5$, $p = 7.90 \times 10^{-45}$; non-ZNF sensitivity $p = 9.75 \times 10^{-6}$; Kruskal–Wallis across Classes A–C: $H = 197.79$, $p = 1.12 \times 10^{-43}$), whereas missense constraint remains invariant (`mis_oe` $p = 0.230$). Exact 1-bp lag scanning across full UTR-stripped giant exons ($1,907\text{ bp}$ in *COL8A1*, $1,889\text{ bp}$ in *COL10A1* including NC1/NC2 flanks) yields $I_{\text{seq}}^{\max} = 65.0\%$ and $57.2\%$, versus $60.0\%$ and $56.1\%$ across the isolated $1,362\text{-bp}$ and $1,389\text{-bp}$ triple helices (@tbl-13-locus-benchmark). {#tbl-giant-cds-audit tbl-colwidths="[24,8,8,8,14,38]"}
+
+This unbiased whole-exome scan yields three decisive proofs:
+
+1. **Zero Collagen Violations Genome-Wide:** Across all $47$ canonical human `COL*A*` and `COLEC*` transcripts in MANE Select v1.4, only $6$ coding exons exceed $1,000\text{ bp}$, and **$6 / 6$ ($100.0\%$)** reside strictly inside **Class A (Regime II, $I_{\text{seq}}^{\max} = 40.0\%\text{--}65.0\% < 70\%$)** with **zero (`0 / 515`)** collagens in Class C. These $6$ exons comprise the three single-helix-exon short-chain network collagens—*COL8A1* ($1,907\text{ bp}$ full terminal CDS including NC1/NC2 globes, $I_{\text{seq}}^{\max} = 65.0\%$ full-exon vs. $60.0\%$ across its isolated $1,362\text{-bp}$ 8-imperfection triple helix), *COL8A2* ($1,919\text{ bp}$, $57.8\%$), and *COL10A1* ($1,889\text{ bp}$, $57.2\%$ full-exon vs. $56.1\%$ across its isolated $1,389\text{-bp}$ triple helix)—plus the aperiodic N-terminal TSPN/variable propeptide exons of fibrillar *COL27A1* (Exon 3/61, $1,775\text{ bp}$, $43.9\%$) and *COL24A1* (Exon 3/60, $1,370\text{ bp}$, $40.0\%$, whose triple helices remain split across $\sim 55$ downstream sub-Okazaki micro-exons) and the aperiodic coiled-coil neck of collectin *COLEC12* (Exon 5/10, $1,047\text{ bp}$, $45.6\%$).
+2. **Unsupervised Recovery of Super-Okazaki Repeat-Unit Scaling (Class B, $n = 28$ Exons Across $27$ Genes):** Class B exons preserve strong purifying constraint statistically indistinguishable from Class A (**median LOEUF $= 0.765$ vs. $0.758$**, Mann–Whitney $p = 0.409$) and significantly tighter than Class C ($1.165$, $p = 1.63 \times 10^{-3}$). First, **Polyubiquitin-C (*UBC*, $2,058\text{ bp}$ single coding exon, $I_{\text{seq}}^{\max} = 100.0\%$, LOEUF $= 0.490$, $\text{pLI} = 0.985$)** proves the minimal super-Okazaki polyprotein principle: its $9$ tandem 76-aa ubiquitin monomers each span **$L_{\text{unit}} = 228\text{ bp}$ ($\Lambda_{\text{unit}} = 1.27 > 1$)**—$48\text{ bp}$ wider than $L_c$—suppressing mitotic intra-fork slippage while deubiquitinase (DUB) cleavage yields $m = 1$ free monomers ($P_{\text{poison}} = 0\%$). Second, **Plectin (*PLEC*, LOEUF $= 0.726$)** contributes **two** adjacent Class B exons illustrating how dimeric cytolinkers survive multi-kilobase exons: Exon 31/32 ($3,381\text{ bp}$ central $m = 2$ coiled-coil rod) desynchronizes local $21\text{-bp}$ heptads below $70\%$ so marginal homology ($71.7\%$) recurs only across a long-range **$L_{\text{unit}} = 1,431\text{ bp}$ ($\Lambda_{\text{unit}} = 7.95$)** duplication, while Exon 32/32 ($6,219\text{ bp}$ C-terminal globular plakin-repeat tail) scales its monomer to **$L_{\text{unit}} = 729\text{ bp}$ ($\Lambda_{\text{unit}} = 4.05$, $I_{\text{seq}}^{\max} = 95.6\%$)**; likewise, haploinsufficient **Desmoplakin (*DSP* Exon 23/24, $2,295\text{ bp}$, LOEUF $= 0.443$, $\text{pLI} = 1.000$)** restricts rod homology to **$468\text{ bp}$ ($\Lambda_{\text{unit}} = 2.60$)**, whereas monomeric **Epiplakin (*EPPK1*, $15,267\text{ bp}$, $960\text{ bp}$, $\Lambda_{\text{unit}} = 5.33$, $m = 1$)** lacks a dimerization rod and **Filaggrin (*FLG*, $12,048\text{ bp}$, $972\text{ bp}$, $\Lambda_{\text{unit}} = 5.40$, $m = 1$)** is proteolytically cleaved. Third, Class B unsupervisedly captures **five core S/G2/M mitotic cell-division scaffolds**—kinetochore ***KNL1*** ($5,001\text{ bp}$, $L_{\text{unit}} = 636\text{ bp}$, $\Lambda_{\text{unit}} = 3.53$, LOEUF $= 0.366$, $\text{pLI} = 1.000$), ***CENPF*** ($2,844\text{ bp}$, $546\text{ bp}$, $\Lambda_{\text{unit}} = 3.03$, $m = 2$), spindle-pole ***ASPM*** ($4,755\text{ bp}$, $435\text{ bp}$, $\Lambda_{\text{unit}} = 2.42$), chromosome surfactant ***MKI67*** ($6,845\text{ bp}$, $354\text{ bp}$, $\Lambda_{\text{unit}} = 1.97$), and cohesin-protector ***SGO2*** ($2,928\text{ bp}$, $297\text{ bp}$, $\Lambda_{\text{unit}} = 1.65$, $m = 2$)—whose active transcription during cell division ($J_{\text{txn}}^{\text{S-phase}} > 0$) precludes post-mitotic TRC gating and requires $\Lambda_{\text{unit}} > 1$, alongside cortical ***AHNAK2*** ($16,737\text{ bp}$, $474\text{ bp}$, $\Lambda_{\text{unit}} = 2.63$) and sarcomeric ***TTN* Exon 326** ($17,106\text{ bp}$, 11-domain A-band super-repeat at $L_{\text{unit}} = 3,246\text{ bp}$, $\Lambda_{\text{unit}} = 18.03$, LOEUF $= 0.479$).
+3. **Purifying Selection, Non-ZNF Sensitivity Proof, and Complete Falsification of S-Phase $m \ge 2$ Multimers in Class C ($0 / 515$):** The $515$ giant exons violating both fork gates ($b > 1,000\text{ bp}$, $I_{\text{seq}}^{\max} \ge 70\%$, $L_{\text{unit}} \le 180\text{ bp}$) exhibit a dramatic collapse in loss-of-function constraint (**median gnomAD v4.1 LOEUF $= 1.165$ vs. $0.758$ in Class A**, Mann–Whitney $p = 7.90 \times 10^{-45}$, Cliff's $\delta = -0.415$; `LOEUF < 0.60` depleted $4.3\times$ from $36.5\%$ to $8.4\%$, Fisher $\text{OR} = 6.23$, $p = 5.37 \times 10^{-38}$; `pLI >= 0.90` depleted $4.3\times$ from $28.7\%$ to $6.7\%$, $p = 5.20 \times 10^{-28}$). Crucially, this relaxation is **not** an artifact of KRAB-ZNF expansion ($346$ canonical $84\text{-bp}$ $\text{C}_2\text{H}_2$ ZNF arrays [$67.2\%$] plus $3$ non-canonical ZNFs): excluding all $346$ canonical ZNF exons ($n = 169$ non-ZNF Class C exons; $131$ with LOEUF; CpG initiation-zone distance equalized across Classes A–C, Kruskal–Wallis $p = 0.178$), Class C retains significantly elevated LOEUF (**median $0.990$ vs. $0.758$**, Mann–Whitney $U = 1.112 \times 10^5$, **$p = 9.75 \times 10^{-6}$**; gene-deduplicated all-ZNF-excluded $p = 9.55 \times 10^{-5}$) and depleted haploinsufficiency (`pLI >= 0.90` in $16.8\%$ vs. $28.7\%$, Fisher $p = 2.59 \times 10^{-3}$). By contrast, missense constraint remains **invariant** across Classes A–C (**median `mis_oe` $= 0.909, 0.934, 0.903$**, Kruskal–Wallis **$p = 0.230$**), proving selection specifically against length-changing fork slippage rather than $\text{Pol }\delta/\epsilon$ point substitution. Exhaustively auditing all $169$ non-ZNF Class C exons confirms **zero (`0 / 515`, $0.00\%$)** obligate axial-register multimers ($m \ge 2$) transcribed in dividing S-phase cells, versus **$4 / 28$ ($14.29\%$)** in Class B (*PLEC* Exon 31, *DSP* Exon 23, *CENPF* Exon 12, *SGO2* Exon 6; **Fisher's exact $p = 5.72 \times 10^{-6}$**). Non-ZNF Class C comprises exclusively **$23$ $m = 1$ or end-linked mucin/proteoglycan PTS brushes** ($14$ canonical *MUC\**/ *MUCL3*, cartilage ***ACAN*** [LOEUF $= 0.377$ from null haploinsufficiency, yet carrying benign $13\text{--}33\times$ in-frame human CS1 VNTRs at $m = 1$], and ***PRG4***, plus $9$ sialomucins/gels including *MUC5B*/*MUC5AC*/*MUC6*, *GP1BA*, and *SEMG1/2*); **$11$ post-mitotic epidermal and hair barrier proteins** ($7$ cornified-envelope EDC/suprabasal loci [*HRNR*, *FLG2*, *TCHH*, *IVL*, *RPTN*, *SBSN*, *CRNN*] + $4$ hair *KRTAP10-4/6/7*, *KRTAP16-1*; median LOEUF $= 1.819$); **$5$ non-collagenous ECM/hemostatic tethers**—post-mitotic odontoblast **dentin sialophosphoprotein (*DSPP* CDS Exon 4/4, `Last_3prime_CDS`, $2,784\text{ bp}$**, $L_{\text{unit}} = 9\text{ bp}$, LOEUF $= 1.271$, BMP1-cleaved $m = 1$ mineral-nucleating chain with benign in-frame VNTRs), radial-hub tenascins (*TNXB*, *TNC*), fibrinogen $\alpha$C tether (*FGA* Exon 5, downstream of its split Exons 2–4 rod), and thrombin-excised *F5* Exon 13 B-domain ($m = 1$); **$m = 1$ cytoskeletal/nuclear IDRs and C-terminal sidearms** (*NEFH*, *NEFM*, and *NES* KSP-repeat tails downstream of split coiled-coil rods; *IGFN1*, *PLIN4*, *TRIOBP*, smooth-muscle *CALD1* Exon 3, *FMN2*, *SON*, *KMT2D*, *NIPBL*, and hominid core duplicons *NPIPB\**/*GOLGA6L\**/*LRRC37A\**); and boundary-buffered cortical scaffold ***AHNAK*** ($17,331\text{ bp}$, LOEUF $= 0.793$) sitting at the **exact threshold $L_{\text{unit}} = 180.0\text{ bp}$ ($\Lambda_{\text{unit}} = 1.00$)** (versus Class B paralog *AHNAK2* at $474\text{ bp}$) alongside FG-nucleoporin ***RANBP2*** ($5,152\text{ bp}$, $L_{\text{unit}} = 177\text{ bp}$, $\Lambda_{\text{unit}} = 0.98$, $m = 1$).
+
+---
+
+# Discussion & Synthetic Biology Compiler Rules
+
+Uniting lagging-strand Okazaki replication geometry ($L_c \approx 180\text{ bp}$) with multimeric assembly stoichiometry ($P_{\text{poison}} = 1 - 2^{-m}$) resolves longstanding paradoxes across comparative genomics, connective-tissue genetics, and biomaterials engineering. Once sub-Okazaki exon spacing stabilized the genetic transmission of long $(\text{Gly-X-Y})_n$ rods, metazoans thermally locked the translated polypeptide at physiological temperatures by co-opting double-stranded $\beta$-helix (DSBH) $\text{Fe}^{2+}/2\text{-oxoglutarate}$-dependent prolyl 4-hydroxylases [@aravind2001dna; @loenarz2008expanding] to enforce the stereoelectronic *gauche* effect of $(2S,4R)$-4-hydroxyproline [@holmgren1998code].
+
+For synthetic biology, @eq-slippage-rate through @eq-poison explain why native multi-kilobase spider spidroin (*MaSp1*) and mussel *preCol* constructs chronically delete when expressed in dividing microbial or mammalian hosts, and provide a deterministic **five-step compilation algorithm** for stably integrating repetitive biomaterials into dividing chromosomes (e.g., *Saccharomyces cerevisiae*, *Komagataella phaffii*, CHO cells, or bacterial hosts):
+
+1. **Intra-Exonic Non-B DNA and Polyproline Stall Purge ($\vert{}\text{G4Hunter}\vert{} < 1.20$):** Weight four-fold degenerate Glycine, Proline, and Alanine codons toward `GGT`/`GGA`, `CCT`/`CCA`, and `GCT` while depleting `GGG` (dual G4/ESS core), tandem `CCC-CCC` (lagging-strand G4 and eIF5A ribosomal stall motif), and `CpG`-forming `CCG`/`GCG` codons.
+2. **Sliding-Window Sequence Desynchronization ($I_{\text{seq}}^{\max} < 62\%$ over $180\text{ bp}$):** Exploiting synonymous degeneracy and tolerated repeat-imperfection hinges (analogous to *COL8A1*/*COL10A1*), minimize off-diagonal nucleotide identity across all $180\text{-bp}$ windows below $I_{\text{MEPS}} \approx 70\%$ [@tang2016codon].
+3. **Sub-Okazaki Phase 1–1 Intron Partitioning ($\Lambda_{\text{exon}} > 2.0$):** Where strict amino acid periodicity prevents dropping $I_{\text{seq}}$ below $65\%$, partition the repetitive coding sequence into symmetric **Phase 1–1 exons** (`G | GN ... G |`) of length $b = 90\text{--}120\text{ bp}$ ($b/L_c < 0.7$) separated by non-homologous synthetic spliceosomal introns of length $d_{\text{intron}} = 250\text{--}400\text{ bp}$.
+4. **Inducible Post-Confluence Transcription (TRC Gating):** Decouple chromosome replication from peak transcription ($J_{\text{txn}}^{\text{S-phase}} \to 0$) using stationary-phase or G1/G0-inducible promoters so high-flux transcription occurs only after S-phase exit.
+5. **Super-Okazaki Polyprotein Concatenation ($\Lambda_{\text{unit}} \ge 1.25$, Modeled on *UBC* and *FLG*):** When expressing short, invariant peptide repeats in intron-poor hosts or when exact monomer amino acid identity is functionally mandatory, concatenate $k$ synonymously diversified repeats into an internally aperiodic **super-monomer wider than the host Okazaki initiation zone** ($L_{\text{unit}}^{\text{super}} \ge 228\text{--}300\text{ bp}$ [$\Lambda_{\text{unit}} \ge 1.27$] in yeast or mammalian cells, modeled on human polyubiquitin *UBC* [$L_{\text{unit}} = 228\text{ bp}$ for its 76-aa monomer, $\Lambda_{\text{unit}} = 1.27$, $I_{\text{seq}}^{\max} = 100\%$, $\text{LOEUF} = 0.490$]; $\ge 1,800\text{ bp}$ in bacteria) paired with co- or post-translational protease cleavage linkers (such as DUB-cleavable ubiquitin junctions or profilaggrin-like sites, enforcing $m = 1$ and $P_{\text{poison}} = 0\%$) to suppress mitotic intra-fork template switching without requiring spliceosomal introns.
+
+---
+
+# References
+
+::: {#refs}
+:::

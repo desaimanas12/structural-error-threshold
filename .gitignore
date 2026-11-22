@@ -1,0 +1,11 @@
+﻿data/
+01_raw_data/
+02_processed/
+*.bam
+*.cram
+*.vcf.gz
+*.h5ad
+*.parquet
+.venv/
+.env
+
