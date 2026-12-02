@@ -4,6 +4,7 @@ manuscript/*.html
 manuscript/*.tex
 manuscript/*.log
 manuscript/*.aux
+manuscript/*.quarto_ipynb*
 manuscript/*_files/
 manuscript/.Rhistory
 .Rhistory
@@ -18,6 +19,7 @@ MANE*
 *.bed
 results/*.tsv
 data/raw/
+data/raw_v11/
 data/mane_v14/
 data/genbank_cache/
 01_raw_data/
