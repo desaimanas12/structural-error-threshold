@@ -3252,17 +3252,17 @@
   },
   "check7_pdf_glyph_verification": {
     "pdf_path": "manuscript/paper.pdf",
-    "pdf_sha256": "e423814aab1d2cbe6533f70b92e376a29d9833f5160c75e8e430b7ef33e0025b",
-    "total_pages": 22,
+    "pdf_sha256": "86af7ab7c408cf1c400a68dcf562922755b3b2709743c0f244e77367d2beee8e",
+    "total_pages": 25,
     "prockop_1989_doi": "10.1002/ajmg.1320340112",
     "doi_present_raw_single_line": true,
     "doi_present_whitespace_stripped": true,
     "doi_found_on_pages_1based": [
-      21
+      24
     ],
     "table2_page_1based": 13,
-    "table2_open_parens": 71,
-    "table2_close_parens": 71,
+    "table2_open_parens": 62,
+    "table2_close_parens": 62,
     "table2_open_brackets": 7,
     "table2_close_brackets": 7,
     "table2_lifo_stack_balanced": true

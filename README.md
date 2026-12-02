@@ -1,5 +1,7 @@
 # Analysis Pipeline and Benchmark Datasets for: *The Structural Error Threshold*
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24742797.svg)](https://doi.org/10.5281/zenodo.24742797)
+
 Reproducible computational genomics pipeline, statistical models, and benchmark datasets accompanying the manuscript:
 
 > **The Structural Error Threshold: How Replication-Fork Geometry and Multimer Stoichiometry Constrain the Exon Architecture of Biological Materials**
@@ -7,7 +9,8 @@ Reproducible computational genomics pipeline, statistical models, and benchmark 
 > **Author:** Manas Desai (Independent Researcher, Woodbridge Township, NJ, USA)  
 > **ORCID:** [0009-0001-3700-2056](https://orcid.org/0009-0001-3700-2056) · **Email:** `desaimanas12@gmail.com`  
 > **Repository:** [https://github.com/desaimanas12/structural-error-threshold](https://github.com/desaimanas12/structural-error-threshold)  
-> **Release:** `v1.0.0` (`2026-12-02`) · **License:** MIT
+> **Zenodo Concept DOI:** [10.5281/zenodo.24742797](https://doi.org/10.5281/zenodo.24742797)  
+> **Release:** `v1.0.1` (`2026-12-02`) · **License:** MIT
 
 ---
 
@@ -126,7 +129,7 @@ structural-error-threshold/
 │   ├── references.bib                             # BibTeX bibliography
 │   ├── abstract_250w_journal_portal.md            # Standalone <=250-word journal submission abstract
 │   └── cover_letter_MBE_GenomeResearch.md         # Companion journal cover letter
-├── pyproject.toml                                 # Project metadata (v1.0.0) & Python >=3.12 dependencies
+├── pyproject.toml                                 # Project metadata (v1.0.1) & Python >=3.12 dependencies
 ├── uv.lock                                        # Deterministic uv dependency lockfile
 ├── CITATION.cff                                   # Citation File Format (CFF 1.2.0) metadata
 ├── .zenodo.json                                   # Zenodo software archive metadata
@@ -135,6 +138,10 @@ structural-error-threshold/
 
 ---
 
-## Citation & License
+## Data, Code Availability & Citation
 
-Released under the [MIT License](LICENSE). If you use this pipeline or its benchmark datasets, please cite using [`CITATION.cff`](CITATION.cff) (or the Zenodo concept/version DOI minted upon release).
+All reproducible pipeline code, statistical simulation engines, and benchmark datasets are openly available at [https://github.com/desaimanas12/structural-error-threshold](https://github.com/desaimanas12/structural-error-threshold) and permanently archived on Zenodo under Concept DOI [`10.5281/zenodo.24742797`](https://doi.org/10.5281/zenodo.24742797) (`https://doi.org/10.5281/zenodo.24742797`; initial `v1.0.0` release DOI [`10.5281/zenodo.24742798`](https://doi.org/10.5281/zenodo.24742798)).
+
+Released under the [MIT License](LICENSE). If you use this software or benchmark datasets, please cite using [`CITATION.cff`](CITATION.cff):
+
+> Desai, M. (2026). *Analysis pipeline and benchmark datasets for: The Structural Error Threshold* (Version 1.0.1) [Software]. Zenodo. https://doi.org/10.5281/zenodo.24742797

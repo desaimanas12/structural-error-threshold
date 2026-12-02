@@ -142,6 +142,6 @@
 
 ## Check 7 — Programmatic PDF Glyph Stream Verification (`manuscript/paper.pdf`)
 
-- **PDF Inspected**: `manuscript/paper.pdf` (`22` pages, SHA256 `e423814aab1d2cbe6533f70b92e376a29d9833f5160c75e8e430b7ef33e0025b`)
-- **Prockop 1989 DOI (`10.1002/ajmg.1320340112`):** **`100%` PRESENT** in embedded PDF glyph stream (`raw_single_line = True`, `whitespace_stripped = True`, Page `[21]`).
-- **Table 2 (`@tbl-13-locus-benchmark`, Page `13`) Delimiter Balance:** Opening vs. closing `(` = **`71 / 71`**, `[` = **`7 / 7`**, strict LIFO stack balance = **`True` (`0` truncated tokens)**.
+- **PDF Inspected**: `manuscript/paper.pdf` (`25` pages, SHA256 `86af7ab7c408cf1c400a68dcf562922755b3b2709743c0f244e77367d2beee8e`)
+- **Prockop 1989 DOI (`10.1002/ajmg.1320340112`):** **`100%` PRESENT** in embedded PDF glyph stream (`raw_single_line = True`, `whitespace_stripped = True`, Page `[24]`).
+- **Table 2 (`@tbl-13-locus-benchmark`, Page `13`) Delimiter Balance:** Opening vs. closing `(` = **`62 / 62`**, `[` = **`7 / 7`**, strict LIFO stack balance = **`True` (`0` truncated tokens)**.

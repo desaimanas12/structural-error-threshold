@@ -240,3 +240,49 @@ $$ {#eq-poison}
 ```markdown
 ![Pure coding-sequence (CDS) exon length distributions across all 191,797 GRCh38 MANE Select v1.4 coding exons after stripping $5'$ and $3'$ UTRs. Even terminal $5'$ (median $108\text{ bp}$) and $3'$ (median $152\text{ bp}$) coding exons compress sharply below the $180\text{ bp}$ lagging-strand Okazaki limit ($L_c$), leaving single-exon genes (peaking near $\sim 940\text{ bp}$, predominantly GPCRs and histones) as the primary genome-wide exception. Legend sample sizes reflect plotted exons with $\text{CDS} \ge 20\text{ bp}$ ($n = 155,149$ internal, $15,793$ $5'$ first, $16,518$ $3'$ last, and $1,076$ intronless single-exon genes; excluding $2,195$ micro-coding segments $< 20\text{ bp}$ and $1,066$ multi-UTR single-CDS transcripts included in the $191,797$-exon totals).](../figures/fig_mane_cds_quantization_clean.png){#fig-mane-cds-clean width=100%}
 ```
+
+
+---
+
+## 5. Wave 4A Final 25-Page Release (`v1.0.1`) Programmatic & Visual Verification Addendum
+
+**Audit Timestamp:** `2026-12-02`  
+**Verification Scope:** Complete 25-page content-stream glyph bounding-box, horizontal collision, clickable `/URI` link-annotation, delimiter-balance, raw-path, BibTeX-bijection, and visual page-by-page screenshot audit across the final Reviewer-2-hardened and Zenodo-archived release build.
+
+### 5.1 Final Verified Artifact Hashes & Guardrails (`BOM=False` on All Files)
+
+| File | Size (Bytes) | UTF-8 BOM | SHA256 Digest |
+|:---|---:|:---:|:---|
+| `manuscript/paper.qmd` | `107,167` | `False` | `a2713c0eb426ac3642fffd76e3a9a564117ba8f838d1bd3a3e6fa42c1934d4ed` |
+| `manuscript/paper.pdf` (**25 pages**) | `1,150,836` | `False` | `86af7ab7c408cf1c400a68dcf562922755b3b2709743c0f244e77367d2beee8e` |
+| `manuscript/paper.html` | `242,726` | `False` | `150005c090cf24975446f772755d822a71e2283ae2647af5758aa19bb732eaf0` |
+| `manuscript/references.bib` (`41` entries) | `14,847` | `False` | `0e36b1bcfdb7b86faea2e51fc9229351b618d7819922ef851448c616c26cde3f` |
+| `manuscript/abstract_250w_journal_portal.md` | `1,803` | `False` | `3969d29d3e83f5b6ae8ad38b643669d561613d9a8ffce286cc8ebaa198c92c87` |
+| `manuscript/cover_letter_MBE_GenomeResearch.md` | `6,507` | `False` | `5a6470bcb3bcd1e25e637ed0b1729f48e22df815b32c4992b3e322333434367f` |
+
+- **`GEMINI.md` Rule 6 Preflight Verification:** `pdf-engine: lualatex` active, `\usepackage{xurl}` + `\emergencystretch=3em` active, and **`0` raw Unicode math/Greek/degree characters** in `manuscript/paper.qmd`.
+
+### 5.2 Five-Point Mandatory Final Submission Gate Results (`5 / 5 PASS`)
+
+1. **Check 1 — Page 1 Abstract Word Count (`<= 250` Words) — PASS:**
+   - `manuscript/paper.qmd` YAML `abstract:` = **`225` words**.
+   - `manuscript/abstract_250w_journal_portal.md` = **`239` words**.
+   - Rendered Page-1 Abstract on `manuscript/paper.pdf` (`x ∈ [102.38, 511.09] pt`) = **`238` alphanumeric/math-variable words** (excluding `20` standalone TeX `\thickmuskip`-spaced math operator glyphs `=`, `×`, `≥`, `≈`).
+2. **Check 2 — `41 / 41` BibTeX & CSL Citation Bijection — PASS:**
+   - All **`41 / 41`** BibTeX entries and DOIs in `manuscript/references.bib` resolve across `manuscript/paper.pdf` Pages 22–25 (`Missing in PDF Refs = []`; Prockop et al. 1989 DOI `10.1002/ajmg.1320340112` verified intact on Page 24) and **`41 / 41`** `csl-entry` blocks resolve in `manuscript/paper.html` (`43` total `https://doi.org/` links = `41` bibliography DOIs + `2` Zenodo DOIs).
+   - **`0`** unresolved `?`, `??`, `(?)`, `[?]`, or `?@` citation/cross-reference placeholders in `paper.pdf` or `paper.html`.
+3. **Check 3 — Zero Raw Repository File Paths in Prose & Captions — PASS:**
+   - **`0`** raw `data/`, `scripts/`, `results/`, `figures/`, `.csv`, `.py`, `.tsv`, or `.qmd` tokens anywhere in Sections 1–8 or figure/table captions of `manuscript/paper.pdf` (`Pages 1–21`) or `manuscript/paper.html` prior to `# Data and Code Availability` (`PDF = []`, `HTML = []`).
+4. **Check 4 — Full 25-Page Glyph Bounding-Box, Table Delimiter, & Visual Typography Audit — PASS:**
+   - **Total Glyph Spans Audited:** `19,350` spans across **`25 / 25` pages**.
+   - **Margin Spills (`< 70.50 pt` or `> 542.00 pt` vs. `[72.00, 540.00] pt` 1-inch US Letter text block):** **`0` spills across all 25 pages** (`global x_min = 70.83 pt`, `global x_max = 541.95 pt`, max right optical protrusion `+1.95 pt = 0.027 in`).
+   - **Horizontal Glyph Collisions (`overlap > 1.80 pt`):** **`0` collisions across all 25 pages** (including Page 8 `@tbl-codon-benchmark` [`tbl-colwidths="[24,11,11,10,10,10,12,12]"`], Pages 13–14 `@tbl-13-locus-benchmark` [`tbl-colwidths="[4,15,11,8,10,12,14,12,14]"` with unbreakable `\mbox` grouping on `(M=3, m=2` $\alpha 1)$ and `(M, m)`], Page 16 7-column `@tbl-giant-cds-audit` [`tbl-colwidths="[21,7,7,7,12,12,34]"`], and Pages 21–22 `# Data and Code Availability`).
+   - **Table 2 Delimiter Balance:** **`62 / 62`** `(`–`)` and **`7 / 7`** `[`–`]` on Page 13 (`75 / 75` `(`–`)` and `7 / 7` `[`–`]` including the Page 14 continuation header and Rows 12–13; `100%` LIFO stack-balanced).
+   - **Visual Figure Inspection (`300 DPI` on Rendered PDF Pages):** Figure 1 (Page 6), Figure 2 (Page 9, `Exact CpG Null C2`), Figure 3 (Page 14, including `TTN Ex326 C-zone` super-repeat marker), and Figure 4 (Page 15, `log_10` subscript & explicit `CDS >= 20 bp` sample-size note) render with crisp typography and zero clipped outer labels, titles, or legends.
+5. **Check 5 — Clickable PDF `/Subtype /Link` `/URI` Annotations & Glyph Text Presence — PASS:**
+   - **`46`** unique clickable `/URI` link annotations verified in `manuscript/paper.pdf` (`41` bibliography DOIs + `5` header/repository/archive links), with both `clickable_/URI = True` and `glyph_text = True` confirmed for:
+     - `https://orcid.org/0009-0001-3700-2056` (Page 1 author block)
+     - `mailto:desaimanas12@gmail.com` / `desaimanas12@gmail.com` (Page 1 author block)
+     - `https://github.com/desaimanas12/structural-error-threshold` (Page 21 `Data and Code Availability`)
+     - `https://doi.org/10.5281/zenodo.24742797` (Page 21 Zenodo Concept DOI)
+     - `https://doi.org/10.5281/zenodo.24742798` (Page 21 Zenodo `v1.0.0` Release DOI)
