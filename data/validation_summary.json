@@ -1,5 +1,5 @@
 {
-  "version": "1.0.2",
+  "version": "1.1.0",
   "okazaki_window_bp": 180,
   "cassette_footprint_rule": "w_cass = min(round(representative_exon_bp), 180); step=3, max_windows=1200, min_offset=max(18, repeat_unit_bp) for w_cass < 180",
   "g4hunter_window_nt": 25,

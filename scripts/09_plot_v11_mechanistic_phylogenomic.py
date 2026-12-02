@@ -2,35 +2,41 @@
 """
 09_plot_v11_mechanistic_phylogenomic.py
 =======================================
-Generates publication-grade multi-panel Figure 6 (`figsize=(13.5, 9.2)`, `dpi=350`,
-`bbox_inches="tight"`, `pad_inches=0.22`):
+Publication-grade multi-panel Figure 6 (figsize=(13.5, 9.2), dpi=350,
+bbox_inches="tight", pad_inches=0.22) with Matplotlib mathtext symbols, collision-aware
+automatic label placement, and a programmatic zero-overlap assertion:
+
   - figures/fig6_mechanistic_and_phylogenomic_validation.pdf
   - figures/fig6_mechanistic_and_phylogenomic_validation.png
 
 Panels:
-  - Panel A: TRExplorer V2 long-read PacBio HiFi (HPRC256 / AoU1027 & T2T/Vamos)
-             empirical coding-VNTR polymorphism across Class A, Class B, Class C (All),
-             and Class C (Non-ZNF) human giant coding exons (n = 3,000).
-  - Panel B: Empirical human OK-seq replication-fork directionality (RFD_tx) across
-             helical exons of COL1A1 vs. COL1A2 & COL3A1 in primary mesenchymal
-             fibroblasts (IMR90) vs. silent HeLa/GM06990, coupled with U-2 OS FUCCI
-             single-cell S-phase transcription (GSE146773).
-  - Panel C (Left & Right): 450-Myr jawed-vertebrate intron compaction (Takifugu
-             rubripes vs. tetrapods showing preservation of the 2b + d_intron > 180 bp
-             Okazaki floor and micro-exon GGG purge) alongside the 1.5-Byr crown-
-             eukaryote 228-bp polyubiquitin super-Okazaki boundary (UBI4 -> UBC) and
-             Drosophila Type IV collagen phase-interruption controls.
+  A  TRExplorer V2 long-read coding-VNTR polymorphism across giant-exon classes (n = 3,000).
+  B  Human OK-seq transcription-oriented fork polarity across COL1A1 / COL1A2 / COL3A1
+     helical exons, with a dedicated side table of U-2 OS FUCCI S-phase TPM and HPA
+     spermatogonia nCPM (no overlap with any data trace).
+  C (left)   450-Myr vertebrate fibrillar-collagen contour span 2b + d_intron (top) and
+             micro-exon GGG usage (bottom) from human to ~8x compacted Takifugu.
+  C (right)  1.5-Byr polyubiquitin exons (L_unit = 228 bp) vs. phase-interrupted
+             Col IV / COL10A1 controls.
 """
 
 from __future__ import annotations
 
+import itertools
 from pathlib import Path
+from typing import List, Optional, Sequence, Tuple
 
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import matplotlib.text as mtext
+from matplotlib.collections import PathCollection
+from matplotlib.lines import Line2D
+from matplotlib.patches import Rectangle
+from matplotlib.transforms import Bbox
 import numpy as np
 import pandas as pd
+from scipy import stats
 
 WORKSPACE = Path(__file__).resolve().parent.parent
 DATA_DIR = WORKSPACE / "data"
@@ -39,549 +45,533 @@ FIG_DIR = WORKSPACE / "figures"
 VNTR_CSV = DATA_DIR / "table4_trexplorer_giant_exon_vntrs.csv"
 OKSEQ_CSV = DATA_DIR / "okseq_fucci_benchmark.csv"
 ORTHO_CSV = DATA_DIR / "table5_multispecies_ortholog_benchmark.csv"
+GERM_CSV = DATA_DIR / "uniprot_germline_sensitivity.csv"
 
 OUT_PDF = FIG_DIR / "fig6_mechanistic_and_phylogenomic_validation.pdf"
 OUT_PNG = FIG_DIR / "fig6_mechanistic_and_phylogenomic_validation.png"
 
+PAD_PX = 1.5
 
-def draw_bracket(
+
+# ---------------------------------------------------------------------------
+# Geometry helpers
+# ---------------------------------------------------------------------------
+
+def text_bbox(t: mtext.Text, renderer) -> Bbox:
+    """Text-only display bbox (excludes annotation arrows); includes bbox patch if present."""
+    if isinstance(t, mtext.Annotation):
+        t.update_positions(renderer)
+    bb = mtext.Text.get_window_extent(t, renderer)
+    patch = t.get_bbox_patch()
+    if patch is not None:
+        bb = Bbox.union([bb, patch.get_window_extent(renderer)])
+    return bb
+
+
+def expand(bb: Bbox, px: float) -> Bbox:
+    return Bbox.from_extents(bb.x0 - px, bb.y0 - px, bb.x1 + px, bb.y1 + px)
+
+
+def data_obstacles(ax: plt.Axes, renderer, skip: Sequence = ()) -> List[Bbox]:
+    """Display-space boxes for every data marker, densely sampled line vertex, and bar."""
+    obs: List[Bbox] = []
+    for ln in ax.get_lines():
+        if ln in skip or not ln.get_visible():
+            continue
+        xy = ln.get_transform().transform(np.column_stack(ln.get_data(orig=False)).astype(float))
+        xy = xy[np.all(np.isfinite(xy), axis=1)]
+        if len(xy) == 0:
+            continue
+        ms = (ln.get_markersize() * renderer.points_to_pixels(1.0)) / 2.0 if ln.get_marker() not in (None, "None", "", " ") else 0.0
+        r = max(ms, ln.get_linewidth() * renderer.points_to_pixels(1.0) / 2.0) + 0.5
+        pts = [xy[0]]
+        for a, b in zip(xy[:-1], xy[1:]):
+            n = int(max(1, np.hypot(*(b - a)) // 3))
+            pts.extend(a + (b - a) * k / n for k in range(1, n + 1))
+        for x, y in pts:
+            obs.append(Bbox.from_extents(x - r, y - r, x + r, y + r))
+    for coll in ax.collections:
+        if not isinstance(coll, PathCollection) or coll in skip:
+            continue
+        offs = coll.get_offset_transform().transform(coll.get_offsets())
+        sizes = coll.get_sizes()
+        for i, (x, y) in enumerate(offs):
+            s = sizes[i % len(sizes)] if len(sizes) else 36.0
+            r = np.sqrt(s) * renderer.points_to_pixels(1.0) / 2.0 + 0.5
+            obs.append(Bbox.from_extents(x - r, y - r, x + r, y + r))
+    for p in ax.patches:
+        # Background shading (axhspan/axvspan, zorder 0) is not a data obstacle; bars are (zorder >= 1)
+        if isinstance(p, Rectangle) and p not in skip and p.get_height() > 0 and p.get_zorder() >= 1:
+            obs.append(p.get_window_extent(renderer))
+    return obs
+
+
+def overlaps(bb: Bbox, others: Sequence[Bbox], pad: float = PAD_PX) -> bool:
+    e = expand(bb, pad)
+    return any(e.overlaps(o) for o in others)
+
+
+def segment_points(p0: np.ndarray, p1: np.ndarray, step: float = 2.0) -> np.ndarray:
+    n = int(max(2, np.hypot(*(p1 - p0)) // step))
+    return np.array([p0 + (p1 - p0) * k / n for k in range(n + 1)])
+
+
+def leader_endpoint(xy_disp: np.ndarray, bb: Bbox) -> np.ndarray:
+    """Closest point on the text bbox to the anchored data point (where the leader line ends)."""
+    return np.array([min(max(xy_disp[0], bb.x0), bb.x1), min(max(xy_disp[1], bb.y0), bb.y1)])
+
+
+def place_label(
     ax: plt.Axes,
-    x1: float,
-    x2: float,
-    y: float,
-    h: float,
+    renderer,
+    xy: Tuple[float, float],
     text: str,
-    color: str = "#1E293B",
-    fontsize: float = 7.2,
-) -> None:
-    ax.plot([x1, x1, x2, x2], [y, y + h, y + h, y], lw=1.05, color=color, clip_on=False)
-    ax.text(
-        0.5 * (x1 + x2),
-        y + h + 0.9,
-        text,
-        ha="center",
-        va="bottom",
-        fontsize=fontsize,
-        fontweight="bold",
-        color=color,
-    )
+    candidates: Sequence[Tuple[float, float]],
+    placed: List[Bbox],
+    obstacles: List[Bbox],
+    segments: Optional[List[np.ndarray]] = None,
+    **kw,
+) -> mtext.Annotation:
+    """Greedy collision-free placement: first candidate offset (points) whose text bbox stays
+    inside the axes, clears every placed label, data marker, and existing leader line, and whose
+    own leader line crosses no other label or foreign marker."""
+    segments = segments if segments is not None else []
+    ax_bb = ax.get_window_extent(renderer)
+    ax_inner = Bbox.from_extents(ax_bb.x0 + 3, ax_bb.y0 + 3, ax_bb.x1 - 3, ax_bb.y1 - 3)
+    xy_disp = ax.transData.transform(xy)
+    own_r = 6.0
+    foreign = [o for o in obstacles if not (o.x0 - own_r <= xy_disp[0] <= o.x1 + own_r and o.y0 - own_r <= xy_disp[1] <= o.y1 + own_r)]
+    for dx, dy in candidates:
+        ha = "left" if dx > 4 else ("right" if dx < -4 else "center")
+        ann = ax.annotate(
+            text,
+            xy,
+            xytext=(dx, dy),
+            textcoords="offset points",
+            ha=ha,
+            va="center",
+            arrowprops=dict(arrowstyle="-", lw=0.7, color=kw.get("color", "#333333"), shrinkA=1.5, shrinkB=3.0),
+            **kw,
+        )
+        bb = text_bbox(ann, renderer)
+        inside = ax_inner.containsx(bb.x0) and ax_inner.containsx(bb.x1) and ax_inner.containsy(bb.y0) and ax_inner.containsy(bb.y1)
+        ok = inside and not overlaps(bb, placed) and not overlaps(bb, obstacles)
+        if ok:
+            eb = expand(bb, PAD_PX)
+            for seg in segments:
+                if np.any((seg[:, 0] >= eb.x0) & (seg[:, 0] <= eb.x1) & (seg[:, 1] >= eb.y0) & (seg[:, 1] <= eb.y1)):
+                    ok = False
+                    break
+        if ok:
+            seg = segment_points(xy_disp, leader_endpoint(xy_disp, bb))
+            trimmed = seg[np.hypot(seg[:, 0] - xy_disp[0], seg[:, 1] - xy_disp[1]) > own_r]
+            for pb in placed + foreign:
+                e = expand(pb, 0.5)
+                if len(trimmed) and np.any((trimmed[:, 0] >= e.x0) & (trimmed[:, 0] <= e.x1) & (trimmed[:, 1] >= e.y0) & (trimmed[:, 1] <= e.y1)):
+                    ok = False
+                    break
+            if ok and len(trimmed):
+                for seg_o in segments:
+                    if len(seg_o) and np.min(np.hypot(trimmed[:, None, 0] - seg_o[None, :, 0], trimmed[:, None, 1] - seg_o[None, :, 1])) < 2.0:
+                        ok = False
+                        break
+        if ok:
+            # Pin the rendered leader to start at the exact bbox point used by the collision model
+            # (Matplotlib otherwise starts it at the text centre, relpos=(0.5, 0.5), which can make
+            # the drawn line cross neighbouring labels that the model considered clear).
+            end = leader_endpoint(xy_disp, bb)
+            relpos = ((end[0] - bb.x0) / max(bb.width, 1e-9), (end[1] - bb.y0) / max(bb.height, 1e-9))
+            ann.remove()
+            ann = ax.annotate(
+                text,
+                xy,
+                xytext=(dx, dy),
+                textcoords="offset points",
+                ha=ha,
+                va="center",
+                arrowprops=dict(arrowstyle="-", lw=0.7, color=kw.get("color", "#333333"), shrinkA=1.5, shrinkB=3.0,
+                                relpos=relpos),
+                **kw,
+            )
+            placed.append(bb)
+            segments.append(trimmed)
+            return ann
+        ann.remove()
+    raise RuntimeError(f"ABORT: no collision-free placement found for label '{text}'")
 
+
+def ring_candidates() -> List[Tuple[float, float]]:
+    """Dense grid of offsets (points), nearest first, preferring vertical displacement."""
+    out = [(float(dx), float(dy)) for dx in range(-170, 171, 10) for dy in range(-120, 121, 6) if abs(dy) >= 10 or abs(dx) >= 20]
+    out.sort(key=lambda d: (np.hypot(d[0] / 1.8, d[1]), abs(d[0])))
+    return out
+
+
+# ---------------------------------------------------------------------------
+# Figure
+# ---------------------------------------------------------------------------
 
 def main() -> None:
     FIG_DIR.mkdir(parents=True, exist_ok=True)
     df_vntr = pd.read_csv(VNTR_CSV)
     df_ok = pd.read_csv(OKSEQ_CSV)
     df_ort = pd.read_csv(ORTHO_CSV)
+    df_g = pd.read_csv(GERM_CSV)
 
-    plt.rcParams.update(
-        {
-            "font.family": "DejaVu Sans",
-            "font.size": 8.7,
-            "axes.titlesize": 9.4,
-            "axes.labelsize": 9.0,
-            "xtick.labelsize": 8.0,
-            "ytick.labelsize": 8.1,
-            "legend.fontsize": 7.3,
-            "pdf.fonttype": 42,
-            "ps.fonttype": 42,
-            "axes.spines.top": False,
-            "axes.spines.right": False,
-            "axes.linewidth": 0.9,
-        }
-    )
+    plt.rcParams.update({
+        "font.family": "DejaVu Sans",
+        "mathtext.fontset": "dejavusans",
+        "font.size": 8.6,
+        "axes.titlesize": 9.4,
+        "axes.labelsize": 8.9,
+        "xtick.labelsize": 7.9,
+        "ytick.labelsize": 8.0,
+        "legend.fontsize": 7.0,
+        "pdf.fonttype": 42,
+        "ps.fonttype": 42,
+        "axes.spines.top": False,
+        "axes.spines.right": False,
+        "axes.linewidth": 0.9,
+    })
 
     fig = plt.figure(figsize=(13.5, 9.2))
     fig.patch.set_facecolor("white")
-    gs = fig.add_gridspec(2, 2, height_ratios=[1.0, 1.03], width_ratios=[1.0, 1.08], hspace=0.40, wspace=0.28)
-
+    gs = fig.add_gridspec(2, 2, height_ratios=[1.0, 1.06], width_ratios=[1.0, 1.10], hspace=0.42, wspace=0.24)
     ax_a = fig.add_subplot(gs[0, 0])
-    ax_b = fig.add_subplot(gs[0, 1])
-    ax_c1 = fig.add_subplot(gs[1, 0])
+    gs_b = gs[0, 1].subgridspec(1, 2, width_ratios=[2.75, 1.0], wspace=0.04)
+    ax_b = fig.add_subplot(gs_b[0, 0])
+    ax_bt = fig.add_subplot(gs_b[0, 1])
+    gs_c = gs[1, 0].subgridspec(2, 1, height_ratios=[1.75, 1.0], hspace=0.10)
+    ax_c1 = fig.add_subplot(gs_c[0, 0])
+    ax_c1g = fig.add_subplot(gs_c[1, 0], sharex=ax_c1)
     ax_c2 = fig.add_subplot(gs[1, 1])
 
-    # =========================================================================
-    # PANEL A: TRExplorer V2 Long-Read Coding-VNTR Polymorphism (n = 3,000)
-    # =========================================================================
-    sub_a = df_vntr[df_vntr["regime_class"] == "Class A"]
-    sub_b = df_vntr[df_vntr["regime_class"] == "Class B"]
-    sub_c = df_vntr[df_vntr["regime_class"] == "Class C"]
-    sub_cnz = df_vntr[(df_vntr["regime_class"] == "Class C") & (~df_vntr["is_znf346"])]
-
-    groups_a = [
-        ("Class A\n(n=2,457)", sub_a),
-        ("Class B\n(n=28)", sub_b),
-        ("Class C All\n(n=515)", sub_c),
-        ("Class C Non-ZNF\n(n=169)", sub_cnz),
+    # ======================= PANEL A =======================
+    groups = [
+        ("Class A\n(n=2,457)", df_vntr[df_vntr["regime_class"] == "Class A"]),
+        ("Class B\n(n=28)", df_vntr[df_vntr["regime_class"] == "Class B"]),
+        ("Class C All\n(n=515)", df_vntr[df_vntr["regime_class"] == "Class C"]),
+        ("Class C non-ZNF\n(n=169)", df_vntr[(df_vntr["regime_class"] == "Class C") & (~df_vntr["is_znf346"])]),
     ]
-    x_a = np.arange(len(groups_a))
-    bw = 0.255
+    x_a = np.arange(len(groups))
+    bw = 0.26
+    series = [
+        ("HPRC256 HiFi (N = 256)", "#0B4F6C", [100.0 * g["has_hprc_poly_vntr"].mean() for _, g in groups]),
+        ("AoU1027 HiFi (N = 1,027)", "#2E86AB", [100.0 * (g["aou_vntr_count"] > 0).mean() for _, g in groups]),
+        ("TRGT + T2T/Vamos catalog", "#C83E37", [100.0 * g["has_t2t_or_hifi_poly_vntr"].mean() for _, g in groups]),
+    ]
+    for k, (lbl, col, vals) in enumerate(series):
+        bars = ax_a.bar(x_a + (k - 1) * bw, vals, width=bw, color=col, edgecolor="white", lw=0.6, label=lbl, zorder=3)
+        for gi, rect in enumerate(bars):
+            v = rect.get_height()
+            lift = 1.0
+            ax_a.text(rect.get_x() + rect.get_width() / 2, v + lift, f"{v:.1f}%", ha="center", va="bottom",
+                      fontsize=6.3, fontweight="bold", color=col, rotation=90)
 
-    pct_hprc = [100.0 * g["has_hprc_poly_vntr"].mean() for _, g in groups_a]
-    pct_aou = [100.0 * (g["aou_vntr_count"] > 0).mean() for _, g in groups_a]
-    pct_t2t = [100.0 * g["has_t2t_or_hifi_poly_vntr"].mean() for _, g in groups_a]
+    def bracket(x1: float, x2: float, y: float, txt: str, col: str) -> None:
+        ax_a.plot([x1, x1, x2, x2], [y, y + 2.4, y + 2.4, y], lw=1.0, color=col, clip_on=False)
+        ax_a.text((x1 + x2) / 2, y + 3.2, txt, ha="center", va="bottom", fontsize=6.9, fontweight="bold", color=col)
 
-    b1 = ax_a.bar(x_a - bw, pct_hprc, width=bw, color="#0B4F6C", edgecolor="white", lw=0.6, label="HPRC256 HiFi (N=256)")
-    b2 = ax_a.bar(x_a, pct_aou, width=bw, color="#2E86AB", edgecolor="white", lw=0.6, label="AoU1027 HiFi (N=1,027)")
-    b3 = ax_a.bar(x_a + bw, pct_t2t, width=bw, color="#C83E37", edgecolor="white", lw=0.6, label="TRGT-LPS + T2T/Vamos")
-
-    for s_idx, (bars, col_txt) in enumerate([(b1, "#0B4F6C"), (b2, "#1B5E7A"), (b3, "#991B1B")]):
-        for g_idx, rect in enumerate(bars):
-            val = rect.get_height()
-            extra_y = 3.8 if (s_idx == 1 and g_idx == 0) else 0.9
-            ax_a.text(
-                rect.get_x() + rect.get_width() * 0.5,
-                val + extra_y,
-                f"{val:.1f}%",
-                ha="center",
-                va="bottom",
-                fontsize=6.7,
-                fontweight="bold",
-                color=col_txt,
-            )
-
-    draw_bracket(
-        ax_a,
-        0.0 - bw,
-        3.0 - bw,
-        y=77.5,
-        h=2.6,
-        text="HPRC256 Non-ZNF OR = 52.2, p = 7.5e-39  |  0/6 Collagens (0%)",
-        color="#0B4F6C",
-        fontsize=7.1,
-    )
-    draw_bracket(
-        ax_a,
-        0.0 + bw,
-        3.0 + bw,
-        y=89.5,
-        h=2.6,
-        text="Long-Read Catalog OR = 72.4, p = 1.7e-112  |  44.9% TenK10K Dropout",
-        color="#991B1B",
-        fontsize=7.1,
-    )
-
+    bracket(-bw, 3 - bw, 80.0, "HPRC256 non-ZNF C vs. A: OR = 52.2, $p = 7.5\\times10^{-39}$", "#0B4F6C")
+    bracket(bw, 3 + bw, 92.0, "Long-read catalog: OR = 72.4, $p = 1.7\\times10^{-112}$", "#991B1B")
     ax_a.text(
-        0.02,
-        0.58,
-        "Flagship HPRC256 Coding VNTRs:\n"
-        "• ACAN: 22 alleles (ΔL = 1,311 bp)\n"
-        "• TCHH: 17 alleles (ΔL = 306 bp)\n"
-        "• MUC20: 13 alleles (ΔL = 969 bp)\n"
-        "• DSPP: 10 alleles | PRDM9: 5 alleles\n"
-        "• Class B sub-180bp VNTRs: 0/28 (0.0%)\n"
-        "  (sole Class B hit: UBC 228-bp unit)",
-        transform=ax_a.transAxes,
-        fontsize=6.95,
-        va="top",
-        ha="left",
-        bbox=dict(boxstyle="round,pad=0.33", facecolor="#F8FAFC", edgecolor="#CBD5E1", alpha=0.96),
+        0.02, 0.63,
+        "Flagship HPRC256 coding VNTRs\n"
+        "ACAN: 22 alleles ($\\Delta L$ = 1,311 bp)\n"
+        "TCHH: 17 alleles ($\\Delta L$ = 306 bp)\n"
+        "MUC20: 13 alleles ($\\Delta L$ = 969 bp)\n"
+        "Giant collagens: 0 / 6\n"
+        "Class B sub-180-bp VNTRs: 0 / 28\n"
+        "TenK10K short-read dropout: 44.9%",
+        transform=ax_a.transAxes, fontsize=6.8, va="top", ha="left",
+        bbox=dict(boxstyle="round,pad=0.32", facecolor="#F8FAFC", edgecolor="#CBD5E1"),
     )
-
     ax_a.set_xticks(x_a)
-    ax_a.set_xticklabels([g[0] for g in groups_a], fontsize=8.0)
-    ax_a.set_xlim(-0.54, 3.54)
-    ax_a.set_ylim(0, 118)
-    ax_a.set_yticks([0, 20, 40, 60, 80, 100])
-    ax_a.set_ylabel("Giant Exons w/ Polymorphic Coding VNTR (%)", labelpad=5)
-    ax_a.set_title("A. Long-Read Coding-VNTR Slippage (TRExplorer V2, n = 3,000)", loc="left", fontweight="bold", pad=10)
-    ax_a.legend(
-        loc="upper center",
-        bbox_to_anchor=(0.50, 1.01),
-        ncol=3,
-        frameon=True,
-        facecolor="#F8FAFC",
-        edgecolor="#CBD5E1",
-        fontsize=6.8,
-        columnspacing=0.75,
-        handletextpad=0.35,
-        borderpad=0.28,
-    )
-    ax_a.grid(axis="y", linestyle=":", alpha=0.38, zorder=0)
+    ax_a.set_xticklabels([g[0] for g in groups])
+    ax_a.set_xlim(-0.55, 3.55)
+    ax_a.set_ylim(0, 122)
+    ax_a.set_yticks([0, 20, 40, 60, 80])
+    ax_a.set_ylabel("Giant exons with polymorphic coding VNTR (%)")
+    ax_a.set_title("A. Long-read coding-VNTR slippage (TRExplorer V2, n = 3,000)", loc="left", fontweight="bold", pad=8)
+    ax_a.legend(loc="upper center", bbox_to_anchor=(0.5, 1.0), ncol=3, frameon=True, facecolor="#F8FAFC",
+                edgecolor="#CBD5E1", fontsize=6.6, columnspacing=0.8, handletextpad=0.35, borderpad=0.3)
+    ax_a.grid(axis="y", linestyle=":", alpha=0.35, zorder=0)
 
-    # =========================================================================
-    # PANEL B: Empirical OK-seq Fork Polarity & FUCCI S-Phase Coupling
-    # =========================================================================
-    sub_ce = df_ok[(df_ok["record_type"] == "Collagen_Exon") & (df_ok["regime_class"] == "Helical_Cassette")].copy()
-    c1_ex = sub_ce[sub_ce["gene_symbol"] == "COL1A1"].sort_values("exon_rank")
-    c2_ex = sub_ce[sub_ce["gene_symbol"] == "COL1A2"].sort_values("exon_rank")
-    c3_ex = sub_ce[sub_ce["gene_symbol"] == "COL3A1"].sort_values("exon_rank")
+    # ======================= PANEL B =======================
+    ce = df_ok[(df_ok["record_type"] == "Collagen_Exon") & (df_ok["regime_class"] == "Helical_Cassette")]
+    c1 = ce[ce["gene_symbol"] == "COL1A1"].sort_values("exon_rank")
+    c2 = ce[ce["gene_symbol"] == "COL1A2"].sort_values("exon_rank")
+    c3 = ce[ce["gene_symbol"] == "COL3A1"].sort_values("exon_rank")
+    p13 = stats.mannwhitneyu(c1["rfd_tx_IMR90"], c3["rfd_tx_IMR90"], alternative="two-sided").pvalue
 
-    ax_b.axhspan(0.0, 0.96, color="#FDEDEC", alpha=0.28, zorder=0)
-    ax_b.axhspan(-0.96, 0.0, color="#EBF5FB", alpha=0.32, zorder=0)
-    ax_b.axhline(0.0, color="#1E293B", linestyle="--", lw=1.1, zorder=2)
-    ax_b.axhline(0.96, color="#CBD5E1", linestyle="-", lw=0.75, zorder=1)
-    ax_b.axvline(49.8, color="#CBD5E1", linestyle=":", lw=0.9, ymin=0.05, ymax=0.72, zorder=2)
-
-    ax_b.plot(
-        c1_ex["exon_rank"],
-        c1_ex["rfd_tx_IMR90"],
-        color="#C83E37",
-        lw=2.15,
-        marker="o",
-        ms=3.0,
-        label="COL1A1 IMR90 (+0.44, 100% co-dir.)",
-        zorder=5,
-    )
-    ax_b.plot(
-        c2_ex["exon_rank"],
-        c2_ex["rfd_tx_IMR90"],
-        color="#0B4F6C",
-        lw=1.85,
-        marker="s",
-        ms=2.7,
-        label="COL1A2 IMR90 (+0.61, 100% co-dir.)",
-        zorder=4,
-    )
-    ax_b.plot(
-        c3_ex["exon_rank"],
-        c3_ex["rfd_tx_IMR90"],
-        color="#117A65",
-        lw=1.95,
-        marker="^",
-        ms=3.0,
-        label="COL3A1 IMR90 (-0.20, head-on; p=9.6e-16)",
-        zorder=4,
-    )
-    ax_b.plot(
-        c1_ex["exon_rank"],
-        c1_ex["rfd_tx_HeLa"],
-        color="#64748B",
-        lw=1.55,
-        linestyle="--",
-        label="COL1A1 Silent HeLa (-0.53) / Raji (-0.46)",
-        zorder=3,
-    )
-    ax_b.plot(
-        c1_ex["exon_rank"],
-        c1_ex["rfd_tx_RPE1"],
-        color="#8E44AD",
-        lw=1.35,
-        linestyle=":",
-        label="COL1A1 RPE-1 (-0.02, transitional)",
-        zorder=3,
-    )
-
-    ax_b.text(
-        6.0,
-        0.84,
-        "Co-Directional (RFD_tx > 0): Sense Strand = Lagging ssDNA",
-        fontsize=6.9,
-        fontweight="bold",
-        color="#991B1B",
-    )
-    ax_b.text(
-        6.0,
-        -0.90,
-        "Head-On (RFD_tx < 0): Antisense (CCC) = Lagging ssDNA",
-        fontsize=6.95,
-        fontweight="bold",
-        color="#0B4F6C",
-    )
-
-    # Dedicated right-side sidebar (x = 50.6..68.5) free of any exon curves (Exons 6..49)
-    ax_b.text(
-        50.6,
-        -0.02,
-        "U-2 OS FUCCI\nS-Phase (GSE146773)\n"
-        "──────────────\n"
-        "Class B (100% CCD+):\n"
-        "• UBC:   826.6 TPM\n"
-        "• PLEC:   85.8 TPM\n"
-        "• MKI67:  35.9 TPM\n"
-        "• CENPF:  33.5 TPM\n"
-        "• KNL1:   25.4 TPM\n"
-        "• SGO2:   19.3 TPM\n\n"
-        "Secreted Class C:\n"
-        "• MUC5B:  0.01 TPM\n"
-        "• DSPP:   0.01 TPM\n"
-        "• ACAN:   0.20 TPM\n"
-        "• TCHH:   0.24 TPM\n"
-        "MWU p = 0.0094",
-        fontsize=6.65,
-        va="center",
-        ha="left",
-        bbox=dict(boxstyle="round,pad=0.32", facecolor="#FFFBEB", edgecolor="#D97706", alpha=0.96),
-        zorder=6,
-    )
-
-    ax_b.set_xlim(5.0, 69.5)
+    ax_b.axhspan(0.0, 1.0, color="#FDEDEC", alpha=0.30, zorder=0)
+    ax_b.axhspan(-1.0, 0.0, color="#EBF5FB", alpha=0.34, zorder=0)
+    ax_b.axhline(0.0, color="#1E293B", linestyle="--", lw=1.0, zorder=2)
+    ax_b.plot(c1["exon_rank"], c1["rfd_tx_IMR90"], color="#C83E37", lw=2.0, marker="o", ms=2.8,
+              label=f"COL1A1, IMR90 (mean {c1['rfd_tx_IMR90'].mean():+.2f})", zorder=5)
+    ax_b.plot(c2["exon_rank"], c2["rfd_tx_IMR90"], color="#0B4F6C", lw=1.7, marker="s", ms=2.5,
+              label=f"COL1A2, IMR90 ({c2['rfd_tx_IMR90'].mean():+.2f})", zorder=4)
+    ax_b.plot(c3["exon_rank"], c3["rfd_tx_IMR90"], color="#117A65", lw=1.8, marker="^", ms=2.8,
+              label=f"COL3A1, IMR90 ({c3['rfd_tx_IMR90'].mean():+.2f})", zorder=4)
+    ax_b.plot(c1["exon_rank"], c1["rfd_tx_HeLa"], color="#64748B", lw=1.4, linestyle="--",
+              label=f"COL1A1, HeLa ({c1['rfd_tx_HeLa'].mean():+.2f})", zorder=3)
+    ax_b.plot(c1["exon_rank"], c1["rfd_tx_RPE1"], color="#8E44AD", lw=1.25, linestyle=":",
+              label=f"COL1A1, RPE-1 ({c1['rfd_tx_RPE1'].mean():+.2f})", zorder=3)
+    ax_b.text(6.0, 0.86, r"Co-directional ($\mathrm{RFD}_{\mathrm{tx}} > 0$): sense strand lagging", fontsize=6.8,
+              fontweight="bold", color="#991B1B", va="center")
+    ax_b.text(6.0, -0.90, r"Head-on ($\mathrm{RFD}_{\mathrm{tx}} < 0$): antisense strand lagging", fontsize=6.8,
+              fontweight="bold", color="#0B4F6C", va="center")
+    ax_b.set_xlim(5.0, 50.0)
     ax_b.set_xticks([10, 20, 30, 40, 49])
-    ax_b.set_ylim(-0.98, 1.48)
-    ax_b.set_yticks([-0.75, -0.50, -0.25, 0.0, 0.25, 0.50, 0.75])
-    ax_b.set_xlabel("Triple-Helical Exon Rank (5' → 3' Transcript Orientation, Exons 6–49)", labelpad=5)
-    ax_b.set_ylabel("Transcription-Oriented OK-seq RFD_tx", labelpad=5)
-    ax_b.set_title("B. Empirical OK-seq Fork Polarity & FUCCI S-Phase Coupling", loc="left", fontweight="bold", pad=10)
-    ax_b.legend(
-        loc="upper center",
-        bbox_to_anchor=(0.50, 1.005),
-        ncol=2,
-        frameon=True,
-        facecolor="#F8FAFC",
-        edgecolor="#CBD5E1",
-        fontsize=6.65,
-        columnspacing=0.8,
-        handletextpad=0.35,
-        borderpad=0.26,
-        labelspacing=0.22,
-    )
+    ax_b.set_ylim(-1.0, 1.62)
+    ax_b.set_yticks([-0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75])
+    ax_b.set_xlabel("Triple-helical exon rank (5' to 3', exons 6-49)")
+    ax_b.set_ylabel(r"OK-seq $\mathrm{RFD}_{\mathrm{tx}}$ (transcription-oriented)")
+    ax_b.set_title("B. OK-seq fork polarity, S-phase and germline expression", loc="left", fontweight="bold", pad=8)
+    ax_b.legend(loc="upper center", bbox_to_anchor=(0.5, 1.0), ncol=2, frameon=True, facecolor="#F8FAFC",
+                edgecolor="#CBD5E1", fontsize=6.3, columnspacing=0.7, handletextpad=0.3, borderpad=0.25, labelspacing=0.2)
     ax_b.grid(axis="y", linestyle=":", alpha=0.35, zorder=0)
 
-    # =========================================================================
-    # PANEL C (LEFT - ax_c1): 450-Myr Jawed-Vertebrate Intron Compaction & GGG Floor
-    # =========================================================================
+    # Side table: U-2 OS FUCCI S-phase TPM and HPA spermatogonia nCPM
+    ax_bt.axis("off")
+    gb = df_g.drop_duplicates(["gene_symbol"])
+    gidx = gb.set_index("gene_symbol")
+
+    def row(g: str) -> str:
+        r = gidx.loc[g]
+        return f"{g:<6s}{r['u2os_sphase_tpm']:>7.1f}{r['ncpm_spermatogonia_max']:>7.1f}"
+
+    cb = df_g[df_g["regime_class"] == "Class B"]
+    cnz = df_g[(df_g["regime_class"] == "Class C") & (~df_g["is_znf"].astype(bool))]
+    p_fucci = stats.mannwhitneyu(cb["u2os_sphase_tpm"].dropna(), cnz["u2os_sphase_tpm"].dropna(), alternative="two-sided").pvalue
+    p_spg = stats.mannwhitneyu(cb["ncpm_spermatogonia_max"].dropna(), cnz["ncpm_spermatogonia_max"].dropna(), alternative="two-sided").pvalue
+    table_txt = "\n".join(
+        ["Gene   S-ph   SPG", "       TPM   nCPM", "Class B"]
+        + [row(g) for g in ["UBC", "PLEC", "MKI67", "CENPF", "KNL1", "SGO2"]]
+        + ["", "Class C (secreted)"]
+        + [row(g) for g in ["MUC5B", "DSPP", "ACAN", "TCHH", "HRNR"]]
+    )
+    ax_bt.text(0.04, 0.985, "U-2 OS FUCCI S-phase\n& HPA spermatogonia", transform=ax_bt.transAxes, ha="left", va="top",
+               fontsize=6.8, fontweight="bold", color="#7C2D12")
+    ax_bt.text(0.04, 0.875, table_txt, transform=ax_bt.transAxes, ha="left", va="top", fontsize=6.2, family="monospace",
+               bbox=dict(boxstyle="round,pad=0.35", facecolor="#FFFBEB", edgecolor="#D97706"))
+    ax_bt.text(0.04, 0.02, f"COL1A1 vs. COL3A1 RFD\n(IMR90) $p$ = {p13:.1e}\n\nB vs. non-ZNF C\nS-phase $p$ = {p_fucci:.3f}\nSPG $p$ = {p_spg:.3f}",
+               transform=ax_bt.transAxes, ha="left", va="bottom", fontsize=6.4, color="#7C2D12")
+
+    # ======================= PANEL C (LEFT) =======================
     sp_order = [
-        ("homo_sapiens", "Human\n(3.10 Gb)"),
-        ("mus_musculus", "Mouse\n(2.73 Gb)"),
-        ("xenopus_tropicalis", "Xenopus\n(1.45 Gb)"),
-        ("danio_rerio", "Zebrafish\n(1.37 Gb)"),
-        ("gallus_gallus", "Chicken\n(1.05 Gb)"),
-        ("oryzias_latipes", "Medaka\n(0.73 Gb)"),
-        ("takifugu_rubripes", "Takifugu\n(0.39 Gb, 8x)"),
+        ("homo_sapiens", "Human\n3.10 Gb"), ("mus_musculus", "Mouse\n2.73 Gb"), ("xenopus_tropicalis", "Xenopus\n1.45 Gb"),
+        ("danio_rerio", "Zebrafish\n1.37 Gb"), ("gallus_gallus", "Chicken\n1.05 Gb"), ("oryzias_latipes", "Medaka\n0.73 Gb"),
+        ("takifugu_rubripes", "Takifugu\n0.39 Gb"),
     ]
-    sub_fib = df_ort[df_ort["sub_family"] == "Fibrillar_Split"]
-    sub_net = df_ort[df_ort["sub_family"] == "Network_SingleExon"]
+    fib = df_ort[df_ort["sub_family"] == "Fibrillar_Split"]
+    net = df_ort[df_ort["sub_family"] == "Network_SingleExon"]
+    xs = np.arange(len(sp_order))
+    med_span, min_span, hi_span, fib_ggg, net_ggg = [], [], [], [], []
+    for sp, _ in sp_order:
+        f = fib[fib["species"] == sp]
+        spans = 108.0 + f["median_d_intron_bp"].to_numpy(dtype=float)
+        med_span.append(float(np.median(spans)))
+        hi_span.append(float(spans.max()))
+        min_span.append(float(f["min_2b_plus_d_bp"].min()))
+        fib_ggg.append(float(f["pct_GGG"].mean()))
+        net_ggg.append(float(net[net["species"] == sp]["pct_GGG"].mean()))
+    tak_lam = fib[fib["species"] == "takifugu_rubripes"]["mean_lambda_exon"]
+    tak_min = fib[fib["species"] == "takifugu_rubripes"]["min_2b_plus_d_bp"]
 
-    x_c1 = np.arange(len(sp_order))
-    med_2bd, min_2bd, max_med_2bd, fib_ggg, net_ggg = [], [], [], [], []
-    for sp_key, _ in sp_order:
-        sf = sub_fib[sub_fib["species"] == sp_key]
-        sn = sub_net[sub_net["species"] == sp_key]
-        typ_spans = 108.0 + sf["median_d_intron_bp"].to_numpy(dtype=float)
-        med_2bd.append(float(np.median(typ_spans)))
-        min_2bd.append(float(sf["min_2b_plus_d_bp"].min()))
-        max_med_2bd.append(float(np.max(typ_spans)))
-        fib_ggg.append(float(sf["pct_GGG"].mean()))
-        net_ggg.append(float(sn["pct_GGG"].mean()))
-
-    med_2bd_arr = np.array(med_2bd)
-    min_2bd_arr = np.array(min_2bd)
-    max_2bd_arr = np.array(max_med_2bd)
-
-    ax_c1.axhspan(60, 180, color="#FDEDEC", alpha=0.40, zorder=0)
-    ax_c1.axhline(180, color="#991B1B", linestyle="--", lw=1.35, zorder=2)
+    ax_c1.axhspan(60, 180, color="#FDEDEC", alpha=0.45, zorder=0)
+    ax_c1.axhline(180, color="#991B1B", linestyle="--", lw=1.25, zorder=2)
+    ax_c1.fill_between(xs, min_span, hi_span, color="#0B4F6C", alpha=0.12, zorder=1, label="Range across paralogs")
+    ax_c1.plot(xs, med_span, color="#0B4F6C", lw=2.0, marker="o", ms=4.8, label=r"Median $2b + d_{\mathrm{intron}}$", zorder=4)
+    ax_c1.plot(xs, min_span, color="#117A65", lw=1.5, linestyle="-.", marker="v", ms=4.6,
+               label=f"Minimum $2b + d_{{\\mathrm{{intron}}}}$ ({int(min(min_span))}-{int(max(min_span))} bp)", zorder=4)
+    ax_c1.text(0.02, 0.055, r"Okazaki co-exposure zone ($2b + d_{\mathrm{intron}} \leq L_c = 180$ bp)",
+               transform=ax_c1.transAxes, fontsize=6.7, fontweight="bold", color="#991B1B", va="bottom")
     ax_c1.text(
-        0.05,
-        82,
-        "Okazaki Co-Exposure Forbidden Zone (2b + d ≤ 180 bp)",
-        fontsize=7.2,
-        fontweight="bold",
-        color="#991B1B",
+        0.985, 0.955,
+        "Takifugu (~8x compacted genome)\n"
+        f"mean $\\Lambda_{{\\mathrm{{exon}}}}$ = {tak_lam.min():.2f}-{tak_lam.max():.2f} > 1\n"
+        f"min $2b + d_{{\\mathrm{{intron}}}}$ = {int(tak_min.min())}-{int(tak_min.max())} bp\n"
+        r"0 adjacent pairs with $\geq$20-bp MEPS seed",
+        transform=ax_c1.transAxes, ha="right", va="top", fontsize=6.7, color="#0B4F6C", fontweight="bold",
+        bbox=dict(boxstyle="round,pad=0.3", facecolor="white", edgecolor="#0B4F6C"),
     )
-
-    ax_c1.fill_between(x_c1, min_2bd_arr, max_2bd_arr, color="#0B4F6C", alpha=0.14, zorder=1)
-    l_med = ax_c1.plot(x_c1, med_2bd_arr, color="#0B4F6C", lw=2.2, marker="o", ms=5.2, label="Fibrillar Median 2b + d_intron (bp)", zorder=4)
-    l_min = ax_c1.plot(x_c1, min_2bd_arr, color="#117A65", lw=1.7, linestyle="-.", marker="v", ms=4.8, label="Hard Minimum 2b + d_intron (177–191 bp)", zorder=4)
-
-    ax_c1_r = ax_c1.twinx()
-    ax_c1_r.spines["top"].set_visible(False)
-    l_fggg = ax_c1_r.plot(x_c1, fib_ggg, color="#C83E37", lw=1.85, marker="s", ms=4.6, label="Split Fibrillar % GGG (0.1% in Takifugu)", zorder=5)
-    l_nggg = ax_c1_r.plot(x_c1, net_ggg, color="#D97706", lw=1.55, linestyle=":", marker="D", ms=4.4, label="Intronless COL10A1 % GGG (p = 3.1e-4)", zorder=3)
-
-    ax_c1.annotate(
-        "Takifugu 8x Compaction Floor:\nmean Λ_exon = 1.07–1.17 > 1\nmin(2b+d) = 178–184 bp\n0 / 265 pairs ≥20-bp MEPS",
-        xy=(6.0, min_2bd_arr[6] + 4),
-        xytext=(3.55, 455),
-        arrowprops=dict(arrowstyle="->", color="#0B4F6C", lw=1.15, connectionstyle="arc3,rad=-0.12"),
-        fontsize=7.0,
-        fontweight="bold",
-        color="#0B4F6C",
-        bbox=dict(boxstyle="round,pad=0.3", facecolor="white", edgecolor="#0B4F6C", alpha=0.95),
-        zorder=6,
-    )
-
-    ax_c1.set_xticks(x_c1)
-    ax_c1.set_xticklabels([lbl for _, lbl in sp_order], fontsize=7.5)
-    ax_c1.set_xlim(-0.35, 6.35)
-    ax_c1.set_ylim(65, 720)
-    ax_c1_r.set_ylim(-3.8, 29.5)
-    ax_c1_r.set_yticks([0, 5, 10, 15, 20, 25])
-    ax_c1.set_ylabel("Helical Contour Span 2b + d_intron (bp)", color="#0B4F6C", labelpad=5)
-    ax_c1_r.set_ylabel("Glycine GGG Wobble Usage (%)", color="#991B1B", labelpad=6)
-    ax_c1.set_title("C (Left). 450-Myr Vertebrate Intron Compaction & GGG Purge", loc="left", fontweight="bold", pad=10)
-
-    handles_c1 = l_med + l_min + l_fggg + l_nggg
-    labels_c1 = [h.get_label() for h in handles_c1]
-    ax_c1.legend(
-        handles_c1,
-        labels_c1,
-        loc="upper left",
-        bbox_to_anchor=(0.01, 0.995),
-        frameon=True,
-        facecolor="white",
-        edgecolor="#CBD5E1",
-        fontsize=6.8,
-        borderpad=0.28,
-        labelspacing=0.22,
-    )
+    ax_c1.set_ylim(60, 830)
+    ax_c1.set_yticks([180, 300, 450, 600])
+    ax_c1.set_ylabel(r"$2b + d_{\mathrm{intron}}$ (bp)", color="#0B4F6C")
+    ax_c1.set_title("C (left). 450-Myr vertebrate intron compaction and GGG purge", loc="left", fontweight="bold", pad=8)
+    ax_c1.legend(loc="upper left", frameon=True, facecolor="white", edgecolor="#CBD5E1", fontsize=6.5, borderpad=0.28, labelspacing=0.2)
     ax_c1.grid(axis="y", linestyle=":", alpha=0.35, zorder=0)
+    plt.setp(ax_c1.get_xticklabels(), visible=False)
 
-    # =========================================================================
-    # PANEL C (RIGHT - ax_c2): 1.5-Byr UBI4->UBC 228-bp Boundary & Phase Controls
-    # =========================================================================
-    sub_ub = df_ort[(df_ort["panel_group"] == "3_Polyubiquitin_Sweep") & (df_ort["sub_family"] == "Polyubiquitin")].copy()
-    sub_bm = df_ort[df_ort["panel_group"] == "2_Basement_Membrane_ColIV"].copy()
+    ax_c1g.plot(xs, fib_ggg, color="#C83E37", lw=1.8, marker="s", ms=4.2, label="Split fibrillar collagens")
+    ax_c1g.plot(xs, net_ggg, color="#D97706", lw=1.5, linestyle=":", marker="D", ms=4.0, label="Single-exon COL10A1")
+    ax_c1g.set_ylim(-2.0, 30.0)
+    ax_c1g.set_yticks([0, 10, 20])
+    ax_c1g.set_ylabel("GGG (% of Gly)", color="#991B1B")
+    ax_c1g.set_xticks(xs)
+    ax_c1g.set_xticklabels([lbl for _, lbl in sp_order], fontsize=7.3)
+    ax_c1g.set_xlim(-0.35, 6.35)
+    p_ggg = stats.mannwhitneyu(fib["pct_GGG"], net["pct_GGG"], alternative="two-sided").pvalue
+    ax_c1g.legend(loc="upper right", ncol=2, frameon=True, facecolor="white", edgecolor="#CBD5E1", fontsize=6.4,
+                  borderpad=0.25, columnspacing=0.8, title=None)
+    ax_c1g.text(0.015, 0.93, f"MWU $p$ = {p_ggg:.1e}", transform=ax_c1g.transAxes, fontsize=6.4, va="top", color="#7C2D12")
+    ax_c1g.grid(axis="y", linestyle=":", alpha=0.35, zorder=0)
 
-    ax_c2.axhspan(70.0, 118.0, color="#EBF5FB", alpha=0.42, zorder=0)
-    ax_c2.axhspan(18.0, 70.0, color="#EAFAF1", alpha=0.40, zorder=0)
-    ax_c2.axhline(70.0, color="#1E293B", linestyle="--", lw=1.2, zorder=2)
-    ax_c2.axvline(180.0, color="#991B1B", linestyle=":", lw=1.25, zorder=2)
-
-    ax_c2.scatter(
-        sub_ub["max_domain_b_bp"],
-        sub_ub["offdiag_180bp_max_I_seq_pct"],
-        s=68,
-        color="#6C3483",
-        marker="^",
-        edgecolors="white",
-        lw=0.7,
-        zorder=5,
-        label="1.5-Byr Polyubiquitin (10/10 at L_unit = 228 bp > L_c)",
-    )
-    ax_c2.scatter(
-        sub_net["modal_or_max_b_bp"],
-        sub_net["offdiag_180bp_max_I_seq_pct"],
-        s=54,
-        color="#117A65",
-        marker="D",
-        edgecolors="white",
-        lw=0.6,
-        zorder=4,
-        label="Vertebrate COL10A1 Exon 3 (7/7 w/ 8 Interruptions)",
-    )
-
-    dm_bm = sub_bm[sub_bm["species"] == "drosophila_melanogaster"]
-    hs_bm = sub_bm[sub_bm["species"] == "homo_sapiens"]
-    ax_c2.scatter(
-        dm_bm["max_domain_b_bp"],
-        dm_bm["offdiag_180bp_max_I_seq_pct"],
-        s=70,
-        color="#0B4F6C",
-        marker="s",
-        edgecolors="white",
-        lw=0.7,
-        zorder=5,
-        label="Drosophila Col IV Giant Exons (vkg 22, Cg25C 16 imp.)",
-    )
-    ax_c2.scatter(
-        hs_bm["max_domain_b_bp"],
-        hs_bm["offdiag_180bp_max_I_seq_pct"],
-        s=58,
-        color="#2E86AB",
-        marker="o",
-        edgecolors="white",
-        lw=0.7,
-        zorder=4,
-        label="Human COL4A1/COL4A2 (52/47 Exons, 21–23 imp.)",
-    )
-
-    # Disjoint data-coordinate callouts with crisp leader lines (zero collisions)
-    ub_BySp = sub_ub.set_index("species")
-    ub_placements = [
-        ("gallus_gallus", "Chicken UBB (690 bp, 3x)", (195, 105.0), "left"),
-        ("caenorhabditis_elegans", "C. elegans ubq-1 (684 bp, 88%)", (190, 81.5), "left"),
-        ("takifugu_rubripes", "Takifugu ubc (991 bp, 95%)", (190, 91.0), "left"),
-        ("saccharomyces_cerevisiae", "Yeast UBI4 (1,146 bp, 5x)", (670, 112.0), "center"),
-        ("danio_rerio", "Zebrafish ubc (1,602 bp)", (1420, 82.0), "center"),
-        ("homo_sapiens", "Human UBC (2,058 bp, 9x)", (2150, 111.5), "center"),
-        ("drosophila_melanogaster", "Fly Ubi-p63E (2,292 bp, 10x)", (3300, 91.5), "center"),
-        ("xenopus_tropicalis", "Xenopus ubc (3,198 bp, 14x)", (4200, 106.5), "center"),
-    ]
-    for sp, lbl, (tx, ty), ha in ub_placements:
-        r = ub_BySp.loc[sp]
-        ax_c2.annotate(
-            lbl,
-            xy=(float(r["max_domain_b_bp"]), float(r["offdiag_180bp_max_I_seq_pct"])),
-            xytext=(tx, ty),
-            ha=ha,
-            va="center",
-            fontsize=6.65,
-            fontweight="bold",
-            color="#5B2C6F",
-            arrowprops=dict(arrowstyle="-", color="#A569BD", lw=0.75, shrinkA=2, shrinkB=3),
-        )
-
-    ax_c2.annotate(
-        "7 Vertebrate COL10A1\n(1,371–1,389 bp, 8 imp.,\n57.2%–62.2% < I_MEPS)",
-        xy=(1380, 60.6),
-        xytext=(380, 56.5),
-        ha="center",
-        va="center",
-        fontsize=6.7,
-        fontweight="bold",
-        color="#117A65",
-        arrowprops=dict(arrowstyle="->", color="#117A65", lw=0.85),
-    )
-
-    dm_vkg = dm_bm[dm_bm["symbol"] == "vkg"].iloc[0]
-    dm_cg = dm_bm[dm_bm["symbol"] != "vkg"].iloc[0]
-    ax_c2.annotate(
-        "Fly Cg25C (1,451 bp,\n16 imp., 57.8%)",
-        xy=(float(dm_cg["max_domain_b_bp"]), float(dm_cg["offdiag_180bp_max_I_seq_pct"])),
-        xytext=(1650, 44.5),
-        ha="center",
-        va="center",
-        fontsize=6.7,
-        fontweight="bold",
-        color="#0B4F6C",
-        arrowprops=dict(arrowstyle="->", color="#0B4F6C", lw=0.8),
-    )
-    ax_c2.annotate(
-        "Fly vkg (2,611 bp,\n22 imp., 54.4%)",
-        xy=(float(dm_vkg["max_domain_b_bp"]), float(dm_vkg["offdiag_180bp_max_I_seq_pct"])),
-        xytext=(3850, 60.5),
-        ha="center",
-        va="center",
-        fontsize=6.7,
-        fontweight="bold",
-        color="#0B4F6C",
-        arrowprops=dict(arrowstyle="->", color="#0B4F6C", lw=0.8),
-    )
-    ax_c2.annotate(
-        "Human COL4A1/4A2\n(213–287 bp, 32–35%)",
-        xy=(287, 35.0),
-        xytext=(530, 42.0),
-        ha="center",
-        va="center",
-        fontsize=6.65,
-        color="#1B5E7A",
-        arrowprops=dict(arrowstyle="->", color="#2E86AB", lw=0.75),
-    )
-
-    ax_c2.text(
-        192,
-        71.6,
-        "I_MEPS = 70% (Survived Above ONLY via L_unit = 228 bp > L_c)",
-        fontsize=6.75,
-        fontweight="bold",
-        color="#1E293B",
-    )
-
+    # ======================= PANEL C (RIGHT) =======================
+    ub = df_ort[(df_ort["panel_group"] == "3_Polyubiquitin_Sweep") & (df_ort["sub_family"] == "Polyubiquitin")]
+    bm = df_ort[df_ort["panel_group"] == "2_Basement_Membrane_ColIV"]
+    ax_c2.axhspan(70.0, 136.0, color="#EBF5FB", alpha=0.42, zorder=0)
+    ax_c2.axhspan(14.0, 70.0, color="#EAFAF1", alpha=0.40, zorder=0)
+    ax_c2.axhline(70.0, color="#1E293B", linestyle="--", lw=1.1, zorder=2)
+    ax_c2.axvline(180.0, color="#991B1B", linestyle=":", lw=1.2, zorder=2)
+    ax_c2.scatter(ub["max_domain_b_bp"], ub["offdiag_180bp_max_I_seq_pct"], s=56, color="#6C3483", marker="^",
+                  edgecolors="white", lw=0.6, zorder=5, label=r"Polyubiquitin, 10 species ($L_{\mathrm{unit}}$ = 228 bp)")
+    ax_c2.scatter(net["modal_or_max_b_bp"], net["offdiag_180bp_max_I_seq_pct"], s=46, color="#117A65", marker="D",
+                  edgecolors="white", lw=0.5, zorder=4, label="Vertebrate COL10A1 exon 3 (8 interruptions)")
+    dm = bm[bm["species"] == "drosophila_melanogaster"]
+    hs = bm[bm["species"] == "homo_sapiens"]
+    ax_c2.scatter(dm["max_domain_b_bp"], dm["offdiag_180bp_max_I_seq_pct"], s=58, color="#0B4F6C", marker="s",
+                  edgecolors="white", lw=0.6, zorder=5, label="Drosophila Col IV (vkg, Cg25C)")
+    ax_c2.scatter(hs["max_domain_b_bp"], hs["offdiag_180bp_max_I_seq_pct"], s=48, color="#2E86AB", marker="o",
+                  edgecolors="white", lw=0.6, zorder=4, label="Human COL4A1 / COL4A2")
     ax_c2.set_xscale("log")
-    ax_c2.set_xlim(140, 6800)
+    ax_c2.set_xlim(140, 6000)
     ax_c2.set_xticks([180, 500, 1000, 2000, 4000])
-    ax_c2.set_xticklabels(["180\n(L_c)", "500", "1,000", "2,000", "4,000"])
+    ax_c2.set_xticklabels(["180\n($L_c$)", "500", "1,000", "2,000", "4,000"])
     ax_c2.minorticks_off()
-    ax_c2.set_ylim(18, 118)
+    ax_c2.set_ylim(14, 136)
     ax_c2.set_yticks([30, 50, 70, 90, 100])
-    ax_c2.set_xlabel("Longest Uninterrupted Coding Exon Length b (bp, log scale)", labelpad=5)
-    ax_c2.set_ylabel("Peak 180-bp Off-Diagonal Identity I_seq^max (%)", labelpad=5)
-    ax_c2.set_title("C (Right). 1.5-Byr Polyubiquitin (228 bp) & Phase Controls", loc="left", fontweight="bold", pad=10)
-    ax_c2.legend(
-        loc="lower left",
-        bbox_to_anchor=(0.01, 0.01),
-        frameon=True,
-        facecolor="white",
-        edgecolor="#CBD5E1",
-        fontsize=6.65,
-        borderpad=0.26,
-        labelspacing=0.20,
-    )
-    ax_c2.grid(axis="both", linestyle=":", alpha=0.35, zorder=0)
+    ax_c2.set_xlabel(r"Longest uninterrupted coding exon $b$ (bp, log scale)")
+    ax_c2.set_ylabel(r"Peak 180-bp off-diagonal identity $I_{\mathrm{seq}}^{\max}$ (%)")
+    ax_c2.set_title("C (right). 1.5-Byr polyubiquitin (228 bp) and phase controls", loc="left", fontweight="bold", pad=8)
+    leg_c2 = ax_c2.legend(loc="lower right", frameon=True, facecolor="white", edgecolor="#CBD5E1", fontsize=6.4,
+                          borderpad=0.25, labelspacing=0.2)
+    ax_c2.text(198, 71.4, r"$I_{\mathrm{MEPS}}$ = 70%", fontsize=6.7, fontweight="bold", color="#1E293B", va="bottom", ha="left")
+    ax_c2.grid(axis="both", linestyle=":", alpha=0.32, zorder=0)
+
+    # ---------------- Collision-aware labels (Panel C right) ----------------
+    fig.canvas.draw()
+    renderer = fig.canvas.get_renderer()
+    placed: List[Bbox] = []
+    for t in ax_c2.texts:
+        placed.append(text_bbox(t, renderer))
+    placed.append(leg_c2.get_window_extent(renderer))
+    obstacles = data_obstacles(ax_c2, renderer)
+
+    ub_names = {
+        "saccharomyces_cerevisiae": "Yeast UBI4", "caenorhabditis_elegans": "C. elegans ubq-1",
+        "drosophila_melanogaster": "Fly Ubi-p63E", "danio_rerio": "Zebrafish ubc", "oryzias_latipes": "Medaka ubb",
+        "takifugu_rubripes": "Takifugu ubc", "gallus_gallus": "Chicken UBB", "xenopus_tropicalis": "Xenopus ubc",
+        "mus_musculus": "Mouse Ubc", "homo_sapiens": "Human UBC",
+    }
+    cands = ring_candidates()
+    # Collect every label request, then search deterministic orderings until all fit collision-free
+    requests: List[Tuple[Tuple[float, float], str, dict]] = []
+    for _, r in ub.iterrows():
+        requests.append(((float(r["max_domain_b_bp"]), float(r["offdiag_180bp_max_I_seq_pct"])),
+                         f"{ub_names[r['species']]} ({int(r['domain_exons'])}$\\times$)",
+                         dict(fontsize=6.3, color="#5B2C6F", fontweight="bold")))
+    col10_mid = (float(net["modal_or_max_b_bp"].median()), float(net["offdiag_180bp_max_I_seq_pct"].median()))
+    requests.append((col10_mid, f"7 COL10A1 ({net['offdiag_180bp_max_I_seq_pct'].min():.0f}-{net['offdiag_180bp_max_I_seq_pct'].max():.0f}%)",
+                     dict(fontsize=6.3, color="#117A65", fontweight="bold")))
+    for _, r in dm.iterrows():
+        nm = "vkg" if r["symbol"] == "vkg" else "Cg25C"
+        requests.append(((float(r["max_domain_b_bp"]), float(r["offdiag_180bp_max_I_seq_pct"])),
+                         f"Fly {nm} ({int(r['gly_xy_interruptions'])} interr.)", dict(fontsize=6.3, color="#0B4F6C", fontweight="bold")))
+    hs_mid = (float(hs["max_domain_b_bp"].max()), float(hs["offdiag_180bp_max_I_seq_pct"].max()))
+    requests.append((hs_mid, "Human COL4A1/4A2", dict(fontsize=6.3, color="#1B5E7A")))
+
+    lx = np.log10([q[0][0] for q in requests])
+    ly = np.array([q[0][1] for q in requests])
+    crowd = np.array([np.sum((np.abs(lx - lx[i]) < 0.15) & (np.abs(ly - ly[i]) < 5.0)) for i in range(len(lx))])
+    base_order = list(np.lexsort((lx, -crowd)))
+    rng = np.random.default_rng(2026)
+    orders = [base_order] + [list(rng.permutation(len(requests))) for _ in range(400)]
+    base_placed = list(placed)
+    success = False
+    for order_idx in orders:
+        placed_try = list(base_placed)
+        segs: List[np.ndarray] = []
+        made: List[mtext.Annotation] = []
+        try:
+            for i in order_idx:
+                xy_i, txt_i, kw_i = requests[i]
+                made.append(place_label(ax_c2, renderer, xy_i, txt_i, cands, placed_try, obstacles, segs, **kw_i))
+            success = True
+            break
+        except RuntimeError:
+            for a in made:
+                a.remove()
+    if not success:
+        raise RuntimeError("ABORT: no collision-free label layout found for Panel C (right)")
 
     fig.savefig(OUT_PDF, bbox_inches="tight", pad_inches=0.22)
     fig.savefig(OUT_PNG, dpi=350, bbox_inches="tight", pad_inches=0.22)
+
+    # ---------------- Programmatic overlap assertion ----------------
+    fig.canvas.draw()
+    renderer = fig.canvas.get_renderer()
+    all_axes = [ax_a, ax_b, ax_bt, ax_c1, ax_c1g, ax_c2]
+    labels: List[Tuple[str, Bbox, Optional[plt.Axes]]] = []
+    for ax in all_axes:
+        for t in ax.texts:
+            if t.get_text().strip():
+                labels.append((f"{ax.get_title(loc='left')[:6] or 'side'}:{t.get_text()[:28]!r}", text_bbox(t, renderer), ax))
+        leg = ax.get_legend()
+        if leg is not None:
+            labels.append((f"{ax.get_title(loc='left')[:6]}:legend", leg.get_window_extent(renderer), ax))
+        for t in [ax.title, ax._left_title, ax.xaxis.label, ax.yaxis.label]:
+            if t.get_text().strip() and t.get_visible():
+                labels.append((f"axis-text:{t.get_text()[:28]!r}", t.get_window_extent(renderer), None))
+        for t in ax.get_xticklabels() + ax.get_yticklabels():
+            if t.get_text().strip() and t.get_visible():
+                labels.append((f"tick:{t.get_text()[:12]!r}", t.get_window_extent(renderer), None))
+
+    text_collisions = []
+    for (n1, b1, _), (n2, b2, _) in itertools.combinations(labels, 2):
+        if b1.overlaps(b2) and not (n1.startswith("tick") and n2.startswith("tick")):
+            inter = Bbox.intersection(b1, b2)
+            if inter is not None and inter.width > 0.5 and inter.height > 0.5:
+                text_collisions.append((n1, n2))
+
+    data_collisions = []
+    for ax in all_axes:
+        obs = data_obstacles(ax, renderer)
+        for name, bb, owner in labels:
+            if owner is not ax:
+                continue
+            if overlaps(bb, obs, pad=0.0):
+                data_collisions.append(name)
+
+    leader_collisions = []
+    for ax in all_axes:
+        for t in ax.texts:
+            if isinstance(t, mtext.Annotation) and t.arrow_patch is not None:
+                own = text_bbox(t, renderer)
+                anchor = ax.transData.transform(t.xy)
+                # Ground truth: sample the leader exactly as rendered (display coordinates)
+                path, _ = t.arrow_patch._get_path_in_displaycoord()
+                paths = path if isinstance(path, (list, tuple)) else [path]
+                verts = [p.vertices for p in paths if len(p.vertices)]
+                pts = [segment_points(v[k], v[k + 1], step=1.0) for v in verts for k in range(len(v) - 1)]
+                seg = np.vstack(pts) if pts else np.empty((0, 2))
+                seg = seg[np.hypot(seg[:, 0] - anchor[0], seg[:, 1] - anchor[1]) > 6.0]
+                for name, bb, _ in labels:
+                    if bb.bounds == own.bounds or not len(seg):
+                        continue
+                    if np.any((seg[:, 0] > bb.x0) & (seg[:, 0] < bb.x1) & (seg[:, 1] > bb.y0) & (seg[:, 1] < bb.y1)):
+                        leader_collisions.append((t.get_text()[:24], name))
+
+    fig_bb = fig.get_tightbbox(renderer)
+    print(f"[CHECK] text-text collisions: {len(text_collisions)}  {text_collisions[:8]}")
+    print(f"[CHECK] text/legend-data collisions: {len(data_collisions)}  {data_collisions[:8]}")
+    print(f"[CHECK] leader-line/label crossings: {len(leader_collisions)}  {leader_collisions[:8]}")
     plt.close(fig)
-    print(f"[DONE] Saved {OUT_PDF} ({OUT_PDF.stat().st_size:,} B) and {OUT_PNG} ({OUT_PNG.stat().st_size:,} B)", flush=True)
+    assert not text_collisions, f"Figure 6 text collisions: {text_collisions}"
+    assert not data_collisions, f"Figure 6 label/data collisions: {data_collisions}"
+    assert not leader_collisions, f"Figure 6 leader-line crossings: {leader_collisions}"
+    print(f"[DONE] Saved {OUT_PDF.name} ({OUT_PDF.stat().st_size:,} B) and {OUT_PNG.name} ({OUT_PNG.stat().st_size:,} B); 0 collisions across 4 panels.")
 
 
 if __name__ == "__main__":
