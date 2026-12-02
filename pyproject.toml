@@ -1,6 +1,6 @@
 [project]
 name = "structural-error-threshold"
-version = "1.0.1"
+version = "1.0.2"
 description = "Analysis pipeline and benchmark datasets for: The Structural Error Threshold"
 requires-python = ">=3.12"
 dependencies = [

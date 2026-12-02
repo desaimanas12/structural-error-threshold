@@ -1,11 +1,11 @@
-# Reviewer-2 Mathematical, Statistical & Sequence-Alignment Hardening Audit
+# Methodological Sensitivity, Exact CpG Null, and Sequence-Alignment Audit
 
-- **Script**: `scripts/04_reviewer2_hardening_checks.py` (`seed = 2026`, `10,000` Monte Carlo trials, UTF-8 `BOM=False`)
+- **Script**: `scripts/04_sensitivity_and_robustness_checks.py` (`seed = 2026`, `10,000` Monte Carlo trials, UTF-8 `BOM=False`)
 - **Data Boundary**: All `data/`, `manuscript/`, and `figures/` files strictly read-only and bit-for-bit unchanged.
 
 ## Check 1 — Exact `CpG`-Count-Conserving Synonymous Null Models C1 & C2 (`10,000` Trials)
 
-**Critique Resolution:** The original Null C (`Old_Null_C_UpperBound`) forbade creating new `CpG` dinucleotides at non-`CpG` sites while permitting native `CpG`-forming codons (`GGC|G`, `CCC|G`, `CCG`, `GCG`, `TCG`, `CGN`) to mutate to non-`CpG` codons, reducing simulated `CpG` counts (~45–55% of native). Because whether codon `k+1` begins with `'G'` (`G, A, V, D, E`) is strictly invariant across all synonymous choices in the universal genetic code, each codon position `k` contributes $c_k \in \{0, 1, 2\}$ `CpG`s independently under Exome Null A. We implemented **Null C1 (Position-Locked Native `CpG`)** and **Null C2 (Exact Global `CpG`-Count Conditional Sampling via Log-Space Partition-Function DP)**, both conserving `CpG_sim == CpG_native` across `10,000 / 10,000` trials:
+**Methodological Motivation:** The original Null C (`Old_Null_C_UpperBound`) forbade creating new `CpG` dinucleotides at non-`CpG` sites while permitting native `CpG`-forming codons (`GGC|G`, `CCC|G`, `CCG`, `GCG`, `TCG`, `CGN`) to mutate to non-`CpG` codons, reducing simulated `CpG` counts (~45–55% of native). Because whether codon `k+1` begins with `'G'` (`G, A, V, D, E`) is strictly invariant across all synonymous choices in the universal genetic code, each codon position `k` contributes $c_k \in \{0, 1, 2\}$ `CpG`s independently under Exome Null A. We implemented **Null C1 (Position-Locked Native `CpG`)** and **Null C2 (Exact Global `CpG`-Count Conditional Sampling via Log-Space Partition-Function DP)**, both conserving `CpG_sim == CpG_native` across `10,000 / 10,000` trials:
 
 | Gene | Model (`8-Family Exome` / `[61-Codon MANE]`) | Native vs. Sim `CpG` `[min, max]` | Sim `GGG%` (Obs) | Sim `CCT+CCA%` (Obs) | Sense Stalls (Obs) | `Z_sense` (`p_emp`) | Two-Strand Stalls (Obs) | `Z_total` (`p_emp`) |
 |:---|:---|:---:|---:|---:|---:|---:|---:|---:|
@@ -142,6 +142,6 @@
 
 ## Check 7 — Programmatic PDF Glyph Stream Verification (`manuscript/paper.pdf`)
 
-- **PDF Inspected**: `manuscript/paper.pdf` (`25` pages, SHA256 `86af7ab7c408cf1c400a68dcf562922755b3b2709743c0f244e77367d2beee8e`)
-- **Prockop 1989 DOI (`10.1002/ajmg.1320340112`):** **`100%` PRESENT** in embedded PDF glyph stream (`raw_single_line = True`, `whitespace_stripped = True`, Page `[24]`).
-- **Table 2 (`@tbl-13-locus-benchmark`, Page `13`) Delimiter Balance:** Opening vs. closing `(` = **`62 / 62`**, `[` = **`7 / 7`**, strict LIFO stack balance = **`True` (`0` truncated tokens)**.
+- **PDF Inspected**: `manuscript/paper.pdf` (`26` pages, SHA256 `ef379eb5ea2e015315e089714a38806820b67001ea8bb1f4803283d8f2cda211`)
+- **Prockop 1989 DOI (`10.1002/ajmg.1320340112`):** **`100%` PRESENT** in embedded PDF glyph stream (`raw_single_line = True`, `whitespace_stripped = True`, Page `[25]`).
+- **Table 2 (`@tbl-13-locus-benchmark`, Page `13`) Delimiter Balance:** Opening vs. closing `(` = **`60 / 60`**, `[` = **`7 / 7`**, strict LIFO stack balance = **`True` (`0` truncated tokens)**.

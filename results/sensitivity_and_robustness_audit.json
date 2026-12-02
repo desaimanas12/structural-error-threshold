@@ -1,9 +1,9 @@
 {
   "metadata": {
-    "script": "scripts/04_reviewer2_hardening_checks.py",
+    "script": "scripts/04_sensitivity_and_robustness_checks.py",
     "seed": 2026,
     "n_mc_trials": 10000,
-    "elapsed_seconds": 155.46
+    "elapsed_seconds": 174.13
   },
   "check1_cpg_conserving_nulls": {
     "nulls_8fam": {
@@ -1644,9 +1644,9 @@
           "mwu_resid_u": 405689.5,
           "mwu_resid_p": 6.169476587393804e-12,
           "mwu_resid_d": -0.20316170520344745,
-          "partial_rho_isClassC": 0.13446048283532705,
-          "partial_t": 7.0010077001531545,
-          "partial_p": 3.2046282182694535e-12
+          "partial_rho_isClassC": 0.13446048283532708,
+          "partial_t": 7.001007700153156,
+          "partial_p": 3.2046282182693966e-12
         }
       },
       "high_power_zero_flags": {
@@ -1867,18 +1867,18 @@
           "mwu_resid_u": 113634.5,
           "mwu_resid_p": 4.157005478808204e-05,
           "mwu_resid_d": -0.21285033457558078,
-          "partial_rho_isClassC": 0.07880126659730792,
-          "partial_t": 3.816426870424851,
-          "partial_p": 0.00013892360448770826
+          "partial_rho_isClassC": 0.07880126659730789,
+          "partial_t": 3.81642687042485,
+          "partial_p": 0.00013892360448770902
         },
         "lof.oe_ci.upper": {
           "n_AC": 2335,
           "mwu_resid_u": 112821.5,
           "mwu_resid_p": 2.5876138882360857e-05,
           "mwu_resid_d": -0.2184820105013785,
-          "partial_rho_isClassC": 0.09317788818079385,
-          "partial_t": 4.51832566359292,
-          "partial_p": 6.544277538001903e-06
+          "partial_rho_isClassC": 0.09317788818079384,
+          "partial_t": 4.518325663592919,
+          "partial_p": 6.544277538001941e-06
         }
       },
       "high_power_zero_flags": {
@@ -2099,18 +2099,18 @@
           "mwu_resid_u": 110208.5,
           "mwu_resid_p": 0.00010720649079436064,
           "mwu_resid_d": -0.202110407239819,
-          "partial_rho_isClassC": 0.07559320428212883,
-          "partial_t": 3.596788597406116,
-          "partial_p": 0.00032911079346994456
+          "partial_rho_isClassC": 0.07559320428212887,
+          "partial_t": 3.596788597406118,
+          "partial_p": 0.00032911079346994207
         },
         "lof.oe_ci.upper": {
           "n_AC": 2255,
           "mwu_resid_u": 109386.5,
           "mwu_resid_p": 6.670657809351221e-05,
           "mwu_resid_d": -0.2080615384615384,
-          "partial_rho_isClassC": 0.08946186806349506,
-          "partial_t": 4.261579786306641,
-          "partial_p": 2.1135044309135988e-05
+          "partial_rho_isClassC": 0.08946186806349511,
+          "partial_t": 4.261579786306644,
+          "partial_p": 2.113504430913569e-05
         }
       },
       "high_power_zero_flags": {
@@ -2396,7 +2396,7 @@
         "transcript_id": "ENST00000370571.7",
         "cds_exon_rank": 3,
         "cds_length_bp": 1370,
-        "ungapped_3bp_I_seq_pct": 40.0,
+        "ungapped_3bp_I_seq_pct": 41.11,
         "ungapped_1bp_I_seq_pct": 41.11,
         "L_exact_max_bp": 11,
         "seed20_max_in_180": 0,
@@ -3252,17 +3252,17 @@
   },
   "check7_pdf_glyph_verification": {
     "pdf_path": "manuscript/paper.pdf",
-    "pdf_sha256": "86af7ab7c408cf1c400a68dcf562922755b3b2709743c0f244e77367d2beee8e",
-    "total_pages": 25,
+    "pdf_sha256": "ef379eb5ea2e015315e089714a38806820b67001ea8bb1f4803283d8f2cda211",
+    "total_pages": 26,
     "prockop_1989_doi": "10.1002/ajmg.1320340112",
     "doi_present_raw_single_line": true,
     "doi_present_whitespace_stripped": true,
     "doi_found_on_pages_1based": [
-      24
+      25
     ],
     "table2_page_1based": 13,
-    "table2_open_parens": 62,
-    "table2_close_parens": 62,
+    "table2_open_parens": 60,
+    "table2_close_parens": 60,
     "table2_open_brackets": 7,
     "table2_close_brackets": 7,
     "table2_lifo_stack_balanced": true

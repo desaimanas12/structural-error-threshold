@@ -10,7 +10,7 @@ Reproducible computational genomics pipeline, statistical models, and benchmark 
 > **ORCID:** [0009-0001-3700-2056](https://orcid.org/0009-0001-3700-2056) · **Email:** `desaimanas12@gmail.com`  
 > **Repository:** [https://github.com/desaimanas12/structural-error-threshold](https://github.com/desaimanas12/structural-error-threshold)  
 > **Zenodo Concept DOI:** [10.5281/zenodo.24742797](https://doi.org/10.5281/zenodo.24742797)  
-> **Release:** `v1.0.1` (`2026-12-02`) · **License:** MIT
+> **Release:** `v1.0.2` (`2026-12-02`) · **License:** MIT
 
 ---
 
@@ -20,8 +20,8 @@ Repetitive structural proteins exhibit sharply divergent exon architectures acro
 
 Key analytical components include:
 1. **Genome-wide MANE Select v1.4 & CpG initiation-zone proximity** (`202,265` exons intersected against `27,949` primary-chromosome UCSC `cpgIslandExt` initiation zones and gnomAD v4.1 selective constraint metrics, with partial Spearman rank-residualization controls).
-2. **Exact global `CpG`-count-conserving synonymous codon null model (Null C2)** via log-space dynamic-programming partition functions (`seed = 2026`, `10,000` Monte Carlo trials) quantifying non-overlapping `25 nt` G4Hunter (`|S| >= 1.50`) stall elimination across fibrillar and network-forming collagens, alongside `128` adjacent helical exon-pair (`d_intron`) inter-exonic homology tests.
-3. **Exhaustive `1-bp` prefix-sum lag autocorrelation, contiguous `20-bp` MEPS seed, and Smith-Waterman gapped self-alignment audits** across all `3,000` human MANE Select v1.4 giant coding exons (`CDS > 1,000 bp`), accompanied by a `5 x 5` $(L_c, I_{\text{MEPS}})$ threshold sensitivity grid, gnomAD v4.1 `lof.oe` / `LOEUF` / `MOEUF` sensitivity tests, and HGNC paralog-family deduplication.
+2. **Exact global `CpG`-count-conserving synonymous codon null model (Null C2)** via log-space dynamic-programming partition functions (`seed = 2026`, `10,000` Monte Carlo trials) quantifying non-overlapping `25 nt` G4Hunter (`|S| >= 1.50`) stall elimination across fibrillar and network-forming collagens, alongside `128` adjacent helical exon-pair (`d_intron`) inter-exonic homology and `20-bp` MEPS-width boundary tests.
+3. **Exhaustive `1-bp` prefix-sum lag autocorrelation, contiguous `20-bp` MEPS seed, and Smith-Waterman gapped self-alignment audits** across all `3,000` human MANE Select v1.4 giant coding exons (`CDS > 1,000 bp`), accompanied by a `5 x 5` $(L_c, I_{\text{MEPS}})$ threshold sensitivity grid, gnomAD v4.1 `lof.oe` / `LOEUF` / `MOEUF` sensitivity tests, continuous repeat-unit scaling ($L_{\text{unit}}$ vs. `LOEUF`) visualization across $L_c = 180\text{ bp}$, and HGNC paralog-family deduplication.
 
 ---
 
@@ -83,14 +83,17 @@ uv run python scripts/fetch_and_validate_13_loci.py
 # 4. Run exact 1-bp lag autocorrelation audit on all 3,000 MANE v1.4 giant coding exons & render Figure 4
 uv run python scripts/audit_mane_giant_cds_exons.py
 
-# 5. Render manuscript (Quarto + LuaLaTeX; inline Figures 2 & 3 are generated from data/table1_*.csv & data/table2_*.csv)
+# 5. Render two-panel Figure 5 (whole-exome giant-exon constraint & continuous L_unit scaling transition)
+uv run python scripts/05_plot_giant_exon_regime_transition.py
+
+# 6. Render manuscript (Quarto + LuaLaTeX; inline Figures 2 & 3 are generated from data/table1_*.csv & data/table2_*.csv)
 uv run quarto render manuscript/paper.qmd
 
-# 6. Execute 7-part mathematical, alignment, gnomAD v4.1, 5x5 sensitivity & compiled PDF glyph hardening suite
-uv run python scripts/04_reviewer2_hardening_checks.py
+# 7. Execute 7-part mathematical, alignment, gnomAD v4.1, 5x5 sensitivity & compiled PDF glyph verification suite
+uv run python scripts/04_sensitivity_and_robustness_checks.py
 ```
 
-*(Note: `scripts/04_reviewer2_hardening_checks.py` is strictly read-only on `data/`, `figures/`, and `manuscript/`; Checks 1–6 verify all sequence, null-model, and population-genetic datasets directly, while Check 7 programmatically audits embedded glyph streams and delimiter balance in `manuscript/paper.pdf` rendered by Step 5.)*
+*(Note: `scripts/04_sensitivity_and_robustness_checks.py` is strictly read-only on `data/`, `figures/`, and `manuscript/`; Checks 1–6 verify all sequence, null-model, and population-genetic datasets directly, while Check 7 programmatically audits embedded glyph streams and delimiter balance in `manuscript/paper.pdf` rendered by Step 6.)*
 
 ---
 
@@ -99,49 +102,46 @@ uv run python scripts/04_reviewer2_hardening_checks.py
 ```text
 structural-error-threshold/
 ├── scripts/
-│   ├── 01_preflight_endpoints.py           # Live Ensembl / UCSC / gnomAD schema preflight check
-│   ├── 02_ingest_genome_wide.py            # MANE v1.4 exon parsing & bedtools CpG distance calculation
-│   ├── 03_constraint_and_fork_geometry.py  # Genome-wide constraint join, partial Spearman & Figure 1
-│   ├── fetch_and_validate_13_loci.py       # 13-locus validator & Exact CpG Null C2 DP sampler (Table 1 & 2)
-│   ├── audit_mane_giant_cds_exons.py       # Exhaustive 1-bp periodicity scan of 3,000 giant CDS exons & Figure 4
-│   └── 04_reviewer2_hardening_checks.py    # 7-part robustness, Smith-Waterman, 5x5 grid & PDF glyph audit suite
+│   ├── 01_preflight_endpoints.py                 # Live Ensembl / UCSC / gnomAD schema preflight check
+│   ├── 02_ingest_genome_wide.py                  # MANE v1.4 exon parsing & bedtools CpG distance calculation
+│   ├── 03_constraint_and_fork_geometry.py        # Genome-wide constraint join, partial Spearman & Figure 1
+│   ├── fetch_and_validate_13_loci.py             # 13-locus validator & Exact CpG Null C2 DP sampler (Table 1 & 2)
+│   ├── audit_mane_giant_cds_exons.py             # Exhaustive 1-bp periodicity scan of 3,000 giant CDS exons & Figure 4
+│   ├── 05_plot_giant_exon_regime_transition.py   # Two-panel Figure 5 regime constraint & L_unit scaling transition
+│   └── 04_sensitivity_and_robustness_checks.py   # 7-part sensitivity, Smith-Waterman, 5x5 grid & PDF glyph audit suite
 ├── data/
-│   ├── table1_codon_g4_benchmark.{csv,json}       # Collagen synonymous codon & Exact CpG Null C2 G4 benchmark
-│   ├── table2_13_loci_phase_diagram.{csv,json}    # 13 cross-kingdom structural loci stoichiometry & homology table
-│   ├── validation_summary.json                    # Summary metadata for 13-locus sequence validation
-│   ├── mane_v14_giant_cds_audit.csv               # All 3,000 human MANE v1.4 coding exons with pure CDS > 1,000 bp
-│   └── mane_v14_high_identity_hits.csv            # All 543 Class B & Class C high-identity giant coding exons
+│   ├── table1_codon_g4_benchmark.{csv,json}      # Collagen synonymous codon & Exact CpG Null C2 G4 benchmark
+│   ├── table2_13_loci_phase_diagram.{csv,json}   # 13 cross-kingdom structural loci stoichiometry & homology table
+│   ├── validation_summary.json                   # Summary metadata (v1.0.2) for 13-locus sequence validation
+│   ├── mane_v14_giant_cds_audit.csv              # All 3,000 human MANE v1.4 coding exons with pure CDS > 1,000 bp
+│   └── mane_v14_high_identity_hits.csv           # All 543 Class B & Class C high-identity giant coding exons
 ├── figures/
-│   ├── fig1_structural_error_threshold.{pdf,png}  # Figure 1: Genome-wide exon size & CpG initiation-zone constraint
-│   └── fig_mane_cds_quantization_clean.{pdf,png}  # Figure 4: Pure CDS exon-length distributions across 191,797 MANE v1.4 coding exons
+│   ├── README.md                                 # Figure manifest and generating script index
+│   ├── fig1_structural_error_threshold.{pdf,png} # Figure 1: Genome-wide exon size & CpG initiation-zone constraint
+│   ├── fig_mane_cds_quantization_clean.{pdf,png} # Figure 4: Pure CDS exon-length distributions across 191,797 MANE v1.4 coding exons
+│   └── fig5_giant_exon_regime_transition.{pdf,png} # Figure 5: Giant-exon regime constraint & L_unit transition across L_c = 180 bp
 ├── results/
-│   ├── phase3_statistical_report.md               # Genome-wide constraint & partial Spearman statistical report
-│   ├── 13_loci_audit_report.md                    # 13-locus sequence & biophysical audit summary
-│   ├── mane_giant_cds_audit_report.md             # Summary report of MANE v1.4 giant coding exon scan
-│   ├── track1_giant_cds_deep_dive.md              # Deep-dive annotation of Class B (28) & Class C (515) exons
-│   ├── track1_class_bc_catalog.csv                # Full 543-row biological family & stoichiometry catalog
-│   ├── track2_claim_data_audit.md                 # Claim-to-data cross-check audit report
-│   ├── track3_layout_audit.md                     # Manuscript layout & figure audit report
-│   ├── track3_presubmission_specs.md              # Pre-submission journal specifications check
-│   └── reviewer2_hardening_audit.{md,json}        # Complete outputs of all 7 Reviewer-2 hardening checks
+│   ├── phase3_statistical_report.md              # Genome-wide constraint & partial Spearman statistical report
+│   ├── 13_loci_audit_report.md                   # 13-locus sequence & biophysical audit summary
+│   ├── mane_giant_cds_audit_report.md            # Summary report of MANE v1.4 giant coding exon scan
+│   ├── track1_class_bc_catalog.csv               # Full 543-row biological family & domain stoichiometry catalog
+│   └── sensitivity_and_robustness_audit.{md,json}# Complete outputs of all 7 methodological sensitivity & robustness checks
 ├── manuscript/
-│   ├── paper.qmd                                  # Quarto manuscript source (LuaLaTeX PDF + HTML; inline Figs 2 & 3)
-│   ├── references.bib                             # BibTeX bibliography
-│   ├── abstract_250w_journal_portal.md            # Standalone <=250-word journal submission abstract
-│   └── cover_letter_MBE_GenomeResearch.md         # Companion journal cover letter
-├── pyproject.toml                                 # Project metadata (v1.0.1) & Python >=3.12 dependencies
-├── uv.lock                                        # Deterministic uv dependency lockfile
-├── CITATION.cff                                   # Citation File Format (CFF 1.2.0) metadata
-├── .zenodo.json                                   # Zenodo software archive metadata
-└── LICENSE                                        # MIT License
+│   ├── paper.qmd                                 # Quarto manuscript source (LuaLaTeX PDF + HTML; inline Figs 2 & 3)
+│   └── references.bib                            # BibTeX bibliography (45 entries)
+├── pyproject.toml                                # Project metadata (v1.0.2) & Python >=3.12 dependencies
+├── uv.lock                                       # Deterministic uv dependency lockfile
+├── CITATION.cff                                  # Citation File Format (CFF 1.2.0) metadata
+├── .zenodo.json                                  # Zenodo software archive metadata
+└── LICENSE                                       # MIT License
 ```
 
 ---
 
 ## Data, Code Availability & Citation
 
-All reproducible pipeline code, statistical simulation engines, and benchmark datasets are openly available at [https://github.com/desaimanas12/structural-error-threshold](https://github.com/desaimanas12/structural-error-threshold) and permanently archived on Zenodo under Concept DOI [`10.5281/zenodo.24742797`](https://doi.org/10.5281/zenodo.24742797) (`https://doi.org/10.5281/zenodo.24742797`; initial `v1.0.0` release DOI [`10.5281/zenodo.24742798`](https://doi.org/10.5281/zenodo.24742798)).
+All reproducible pipeline code, statistical simulation engines, and benchmark datasets are openly available at [https://github.com/desaimanas12/structural-error-threshold](https://github.com/desaimanas12/structural-error-threshold) with release `v1.0.2` permanently archived under Zenodo Concept DOI [`10.5281/zenodo.24742797`](https://doi.org/10.5281/zenodo.24742797).
 
 Released under the [MIT License](LICENSE). If you use this software or benchmark datasets, please cite using [`CITATION.cff`](CITATION.cff):
 
-> Desai, M. (2026). *Analysis pipeline and benchmark datasets for: The Structural Error Threshold* (Version 1.0.1) [Software]. Zenodo. https://doi.org/10.5281/zenodo.24742797
+> Desai, M. (2026). *Analysis pipeline and benchmark datasets for: The Structural Error Threshold* (Version 1.0.2) [Software]. Zenodo. https://doi.org/10.5281/zenodo.24742797

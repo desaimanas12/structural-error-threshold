@@ -1,4 +1,5 @@
 {
+  "version": "1.0.2",
   "okazaki_window_bp": 180,
   "cassette_footprint_rule": "w_cass = min(round(representative_exon_bp), 180); step=3, max_windows=1200, min_offset=max(18, repeat_unit_bp) for w_cass < 180",
   "g4hunter_window_nt": 25,
@@ -13,9 +14,9 @@
     "max_180bp_offdiag_id_pct": 100.0
   },
   "files_written": [
-    "data\\table1_codon_g4_benchmark.csv",
-    "data\\table1_codon_g4_benchmark.json",
-    "data\\table2_13_loci_phase_diagram.csv",
-    "data\\table2_13_loci_phase_diagram.json"
+    "data/table1_codon_g4_benchmark.csv",
+    "data/table1_codon_g4_benchmark.json",
+    "data/table2_13_loci_phase_diagram.csv",
+    "data/table2_13_loci_phase_diagram.json"
   ]
 }

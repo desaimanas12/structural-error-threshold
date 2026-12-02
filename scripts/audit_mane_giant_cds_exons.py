@@ -353,7 +353,7 @@ def main() -> None:
     ax.set_xlim(20, 22000)
     ax.set_xlabel("Pure Coding Sequence (CDS) Length per Exon (bp, UTRs stripped, $\\log_{10}$ scale)", fontsize=10, labelpad=8)
     ax.set_ylabel("Probability Density", fontsize=10, labelpad=8)
-    ax.set_title("GRCh38 MANE Select v1.4 Pure Coding Exon Quantization (5'/3' UTRs Stripped)", fontsize=11, fontweight="bold", pad=10)
+    ax.set_title("GRCh38 MANE Select v1.4 Pure Coding Exon Quantization (5'/3' UTRs Stripped)", fontsize=11, fontweight="bold", pad=12)
     ax.legend(loc="upper right", fontsize=8.1, frameon=True, facecolor="white", framealpha=0.95)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
@@ -362,8 +362,8 @@ def main() -> None:
     fig_dir.mkdir(exist_ok=True)
     plt.tight_layout()
     extra_artists = [ax.title, ax.xaxis.label, ax.yaxis.label]
-    plt.savefig(fig_dir / "fig_mane_cds_quantization_clean.pdf", dpi=300, bbox_inches="tight", pad_inches=0.16, bbox_extra_artists=extra_artists)
-    plt.savefig(fig_dir / "fig_mane_cds_quantization_clean.png", dpi=300, bbox_inches="tight", pad_inches=0.16, bbox_extra_artists=extra_artists)
+    plt.savefig(fig_dir / "fig_mane_cds_quantization_clean.pdf", dpi=300, bbox_inches="tight", pad_inches=0.22, bbox_extra_artists=extra_artists)
+    plt.savefig(fig_dir / "fig_mane_cds_quantization_clean.png", dpi=300, bbox_inches="tight", pad_inches=0.22, bbox_extra_artists=extra_artists)
     plt.close(fig)
     print("\nSaved UTR-stripped quantization plots to figures/fig_mane_cds_quantization_clean.pdf and .png")
 

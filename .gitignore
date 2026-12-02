@@ -49,7 +49,12 @@ __pycache__/
 *.pem
 *.key
 
-# OS / editor / local workstation metadata
+# OS / editor / local workstation & private submission metadata
 .DS_Store
 Thumbs.db
 GEMINI.md
+AGENTS.md
+CLAUDE.md
+manuscript/cover_letter*.md
+manuscript/abstract_*portal*.md
+results/track*_*.md

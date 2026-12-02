@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """
-04_reviewer2_hardening_checks.py
-================================
-Deterministic, self-contained verification suite addressing 7 rigorous mathematical,
-statistical, sequence-alignment, and PDF-rendering Reviewer-2 critiques on cached
-local GRCh38 MANE Select v1.4, NCBI RefSeq/GenBank, and gnomAD v4.1 datasets.
+04_sensitivity_and_robustness_checks.py
+=======================================
+Deterministic, self-contained verification suite executing 7 rigorous mathematical,
+statistical, sequence-alignment, and PDF-rendering sensitivity and robustness checks
+on cached local GRCh38 MANE Select v1.4, NCBI RefSeq/GenBank, and gnomAD v4.1 datasets.
 
 Outputs (UTF-8 without BOM, deterministic seed = 2026):
-  - results/reviewer2_hardening_audit.md
-  - results/reviewer2_hardening_audit.json
+  - results/sensitivity_and_robustness_audit.md
+  - results/sensitivity_and_robustness_audit.json
 
 Strictly read-only on data/, manuscript/, and figures/.
 """
@@ -59,8 +59,8 @@ MANE_GFF = resolve_shared_file("genomes_GRCh38", "MANE.GRCh38.v1.4.ensembl_genom
 MANE_RNA = resolve_shared_file("genomes_GRCh38", "MANE.GRCh38.v1.4.ensembl_rna.fna.gz")
 GNOMAD_TSV = resolve_shared_file("gnomad_and_variants", "gnomad.v4.1.constraint_metrics.tsv")
 
-OUT_MD = RESULTS_DIR / "reviewer2_hardening_audit.md"
-OUT_JSON = RESULTS_DIR / "reviewer2_hardening_audit.json"
+OUT_MD = RESULTS_DIR / "sensitivity_and_robustness_audit.md"
+OUT_JSON = RESULTS_DIR / "sensitivity_and_robustness_audit.json"
 
 SEED = 2026
 N_MC_TRIALS = 10000
@@ -1515,14 +1515,14 @@ def build_markdown_report(res: Dict[str, object]) -> str:
     c7 = res["check7_pdf_glyph_verification"]
 
     lines: List[str] = []
-    lines.append("# Reviewer-2 Mathematical, Statistical & Sequence-Alignment Hardening Audit\n")
-    lines.append(f"- **Script**: `scripts/04_reviewer2_hardening_checks.py` (`seed = {SEED}`, `{N_MC_TRIALS:,}` Monte Carlo trials, UTF-8 `BOM=False`)")
+    lines.append("# Methodological Sensitivity, Exact CpG Null, and Sequence-Alignment Audit\n")
+    lines.append(f"- **Script**: `scripts/04_sensitivity_and_robustness_checks.py` (`seed = {SEED}`, `{N_MC_TRIALS:,}` Monte Carlo trials, UTF-8 `BOM=False`)")
     lines.append("- **Data Boundary**: All `data/`, `manuscript/`, and `figures/` files strictly read-only and bit-for-bit unchanged.\n")
 
     # --- CHECK 1 ---
     lines.append("## Check 1 — Exact `CpG`-Count-Conserving Synonymous Null Models C1 & C2 (`10,000` Trials)\n")
     lines.append(
-        "**Critique Resolution:** The original Null C (`Old_Null_C_UpperBound`) forbade creating new `CpG` dinucleotides at non-`CpG` sites while permitting native `CpG`-forming codons (`GGC|G`, `CCC|G`, `CCG`, `GCG`, `TCG`, `CGN`) to mutate to non-`CpG` codons, reducing simulated `CpG` counts (~45–55% of native). "
+        "**Methodological Motivation:** The original Null C (`Old_Null_C_UpperBound`) forbade creating new `CpG` dinucleotides at non-`CpG` sites while permitting native `CpG`-forming codons (`GGC|G`, `CCC|G`, `CCG`, `GCG`, `TCG`, `CGN`) to mutate to non-`CpG` codons, reducing simulated `CpG` counts (~45–55% of native). "
         "Because whether codon `k+1` begins with `'G'` (`G, A, V, D, E`) is strictly invariant across all synonymous choices in the universal genetic code, each codon position `k` contributes $c_k \\in \\{0, 1, 2\\}$ `CpG`s independently under Exome Null A. "
         "We implemented **Null C1 (Position-Locked Native `CpG`)** and **Null C2 (Exact Global `CpG`-Count Conditional Sampling via Log-Space Partition-Function DP)**, both conserving `CpG_sim == CpG_native` across `10,000 / 10,000` trials:\n"
     )
@@ -1700,7 +1700,7 @@ def main() -> None:
 
     payload = {
         "metadata": {
-            "script": "scripts/04_reviewer2_hardening_checks.py",
+            "script": "scripts/04_sensitivity_and_robustness_checks.py",
             "seed": SEED,
             "n_mc_trials": N_MC_TRIALS,
             "elapsed_seconds": round(time.time() - t_start, 2),
@@ -1722,7 +1722,7 @@ def main() -> None:
     assert not OUT_JSON.read_bytes().startswith(b"\xef\xbb\xbf")
     assert not OUT_MD.read_bytes().startswith(b"\xef\xbb\xbf")
 
-    print(f"\n[DONE] Completed all 7 Reviewer-2 hardening checks in {time.time() - t_start:.2f}s!", flush=True)
+    print(f"\n[DONE] Completed all 7 methodological sensitivity and robustness checks in {time.time() - t_start:.2f}s!", flush=True)
     print(f"  -> {OUT_MD} ({OUT_MD.stat().st_size:,} B | SHA256: {sha256_file(OUT_MD)})", flush=True)
     print(f"  -> {OUT_JSON} ({OUT_JSON.stat().st_size:,} B | SHA256: {sha256_file(OUT_JSON)})", flush=True)
 

@@ -681,7 +681,7 @@ def evaluate_collagen_codon_and_g4_table1(
 
     peak_sense, min_anti, nat_stalls, nat_sense_stalls, nat_anti_stalls = compute_g4hunter_metrics_detailed(dna_sub)
 
-    # Sample Null A while preserving exact RNG call sequence from 04_reviewer2_hardening_checks.py
+    # Sample Null A while preserving exact RNG call sequence from 04_sensitivity_and_robustness_checks.py
     grid_a = np.empty((n_trials, n_cod), dtype=np.int16)
     for k in range(n_cod):
         aa = aa_sub[k]
