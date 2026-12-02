@@ -1,7 +1,7 @@
 [project]
 name = "structural-error-threshold"
-version = "0.1.0"
-description = "Add your description here"
+version = "1.0.0"
+description = "Analysis pipeline and benchmark datasets for: The Structural Error Threshold"
 requires-python = ">=3.12"
 dependencies = [
     "biopython>=1.88",

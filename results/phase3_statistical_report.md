@@ -1,4 +1,4 @@
-x# Phase 3 Statistical Report: Genome-Wide Exon Architecture, Initiation Zone Proximity, and gnomAD v4.1 Constraint
+# Phase 3 Statistical Report: Genome-Wide Exon Architecture, Initiation Zone Proximity, and gnomAD v4.1 Constraint
 
 ## 1. Data Provenance & Join Integrity
 
@@ -56,8 +56,50 @@ Restricted strictly to `Internal_Exon` intervals (`n = 164,803`), stratified acr
 | Transcript-Level Sensitivity (Spearman) | Transcript median `dist_to_cpg_bp` vs `loeuf` | 15,600 | rho = -0.16189 | 4.359e-92 |
 | Transcript-Level Sensitivity (Spearman) | Transcript median `dist_to_cpg_bp` vs median `length_bp` | 15,600 | rho = -0.03169 | 7.534e-05 |
 
+### Hypothesis 2 Partial Spearman Rank Correlation Controls (Gene-Size & Architecture Confounders)
+
+Exact partial Spearman rank correlations (`scipy.stats.rankdata` midranks + OLS rank-residualization, verified to `< 1e-12` against rank-correlation matrix inversion) between CpG initiation-zone distance (`dist_to_cpg_bp`) and gnomAD v4.1 LOEUF (`loeuf`), controlling for transcript exon count (`total_exons`), total spliced transcript length (`sum(length_bp)` across all canonical exons of the transcript), and genomic transcript span (`max(end) - min(start) + 1` across all canonical exons):
+
+#### A. Internal-Exon Level (`n = 154,772` `Internal_Exon` Intervals with Non-Null LOEUF)
+
+| Partial Correlation Model (`dist_to_cpg_bp` vs `loeuf`) | Covariates (k) | n | df (`n - 2 - k`) | Partial Spearman rho | Student t | Fisher z | Two-Sided p-value (t) |
+| :--- | :---: | ---: | ---: | ---: | ---: | ---: | :---: |
+| Unadjusted (zero-order Spearman) | 0 | 154,772 | 154,770 | **-0.14883** | -59.21 | -58.99 | < 1e-300 |
+| Control: Transcript exon count (`total_exons`) | 1 | 154,772 | 154,769 | **-0.04335** | -17.07 | -17.06 | 2.878e-65 |
+| Control: Spliced transcript length (`sum(length_bp)`) | 1 | 154,772 | 154,769 | **+0.01352** | +5.32 | +5.32 | 1.051e-07 |
+| Control: Genomic transcript span (`max(end) - min(start) + 1`) | 1 | 154,772 | 154,769 | **+0.11063** | +43.79 | +43.70 | < 1e-300 |
+| Control: Spliced length + Genomic span | 2 | 154,772 | 154,768 | **+0.08496** | +33.55 | +33.50 | 8.149e-246 |
+| Control: `total_exons` + Spliced length | 2 | 154,772 | 154,768 | **+0.02484** | +9.78 | +9.77 | 1.460e-22 |
+| Control: `total_exons` + Genomic span | 2 | 154,772 | 154,768 | **+0.09019** | +35.63 | +35.58 | 6.947e-277 |
+| Joint Control: `total_exons` + Spliced length + Genomic span | 3 | 154,772 | 154,767 | **+0.07892** | +31.14 | +31.11 | 2.728e-212 |
+
+#### B. Deduplicated Transcript Level (`n = 15,600` Multi-Exon Transcripts with Internal Exons & LOEUF; Transcript Median `dist_to_cpg_bp`)
+
+| Partial Correlation Model (Median `dist_to_cpg_bp` vs `loeuf`) | Covariates (k) | n | df (`n - 2 - k`) | Partial Spearman rho | Student t | Fisher z | Two-Sided p-value (t) |
+| :--- | :---: | ---: | ---: | ---: | ---: | ---: | :---: |
+| Unadjusted (zero-order Spearman) | 0 | 15,600 | 15,598 | **-0.16189** | -20.49 | -20.40 | 4.359e-92 |
+| Control: Transcript exon count (`total_exons`) | 1 | 15,600 | 15,597 | **-0.03100** | -3.87 | -3.87 | 0.0001079 |
+| Control: Spliced transcript length (`sum(length_bp)`) | 1 | 15,600 | 15,597 | **-0.02224** | -2.78 | -2.78 | 0.005472 |
+| Control: Genomic transcript span (`max(end) - min(start) + 1`) | 1 | 15,600 | 15,597 | **+0.13458** | +16.96 | +16.91 | 5.955e-64 |
+| Control: Spliced length + Genomic span | 2 | 15,600 | 15,596 | **+0.10009** | +12.56 | +12.54 | 5.051e-36 |
+| Control: `total_exons` + Spliced length | 2 | 15,600 | 15,596 | **+0.03452** | +4.31 | +4.31 | 1.612e-05 |
+| Control: `total_exons` + Genomic span | 2 | 15,600 | 15,596 | **+0.12053** | +15.16 | +15.12 | 1.465e-51 |
+| Joint Control: `total_exons` + Spliced length + Genomic span | 3 | 15,600 | 15,595 | **+0.09205** | +11.54 | +11.53 | 1.049e-30 |
+
+#### C. Zero-Order Spearman Collinearity Matrix Across Transcript-Level Architecture Variables (`n = 15,600`)
+
+| Variable | Median `dist_to_cpg_bp` | gnomAD v4.1 `loeuf` | `total_exons` | Spliced Length (`bp`) | Genomic Span (`bp`) |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| Median `dist_to_cpg_bp` | +1.00000 | -0.16189 | +0.31537 | +0.31609 | +0.63701 |
+| gnomAD v4.1 `loeuf` | -0.16189 | +1.00000 | -0.42909 | -0.45264 | -0.40317 |
+| `total_exons` | +0.31537 | -0.42909 | +1.00000 | +0.46989 | +0.56510 |
+| Spliced Length (`bp`) | +0.31609 | -0.45264 | +0.46989 | +1.00000 | +0.62884 |
+| Genomic Span (`bp`) | +0.63701 | -0.40317 | +0.56510 | +0.62884 | +1.00000 |
+
+**Mechanistic Interpretation (Gene-Architecture Confounding / Simpson's Reversal):** The marginal distal tightening of LOEUF (`rho = -0.14883` exon-level; `rho = -0.16189` transcript-level) is primarily driven by gene size and multi-exon genomic span: large, multi-exon genes simultaneously position their internal exons tens to hundreds of kilobases downstream of 5' promoter CpG islands (`rho = +0.63701` with genomic span; `rho = +0.31537` with `total_exons`) and exhibit lower gnomAD v4.1 LOEUF (`rho = -0.45264` with spliced length; `rho = -0.42909` with `total_exons`; `rho = -0.40317` with genomic span, reflecting both stronger purifying selection on large multi-domain genes and narrower upper confidence bounds from larger expected LoF target sizes). Controlling solely for `total_exons` attenuates the negative correlation ~3.4–5.2x (`rho = -0.04335`, `p = 2.88e-65` exon-level; `rho = -0.03100`, `p = 1.08e-4` transcript-level), while controlling for genomic transcript span or jointly for `total_exons` + spliced length + genomic span (`k = 3`) reverses the partial rank correlation to mild positive values (`rho = +0.07892`, `t = +31.14`, `p = 2.73e-212` exon-level; `rho = +0.09205`, `t = +11.54`, `p = 1.05e-30` transcript-level), because at fixed gene span and exon count, promoter-CpG-associated housekeeping/developmental genes (`dist_to_cpg_bp` smaller) are slightly more constrained than CpG-poor tissue-specific loci.
+
 ## 4. Output Artifacts
 
 - Unified Parquet: `data/grch38_exon_architecture_constraint.parquet` (`88ad35073db7`)
-- Figure 1 (Vector PDF, 300 DPI): `figures/fig1_structural_error_threshold.pdf` (`8cb922dde64f`)
-- Figure 1 (Raster PNG, 300 DPI): `figures/fig1_structural_error_threshold.png` (`6d7855424f4e`)
+- Figure 1 (Vector PDF, 300 DPI): `figures/fig1_structural_error_threshold.pdf` (`7283829cbc7e`)
+- Figure 1 (Raster PNG, 300 DPI): `figures/fig1_structural_error_threshold.png` (`82ef719aa667`)

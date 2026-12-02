@@ -1,0 +1,28 @@
+{
+  "upload_type": "software",
+  "title": "Analysis pipeline and benchmark datasets for: The Structural Error Threshold",
+  "version": "1.0.0",
+  "publication_date": "2026-12-02",
+  "creators": [
+    {
+      "name": "Desai, Manas",
+      "affiliation": "Independent Researcher, Woodbridge Township, NJ, USA",
+      "orcid": "0009-0001-3700-2056"
+    }
+  ],
+  "description": "Reproducible Python and Quarto analysis pipeline, exact global CpG-count-conserving synonymous codon partition-function sampler (Null C2), genome-wide GRCh38 MANE Select v1.4 giant coding exon 1-bp autocorrelation and Smith-Waterman alignment suite, gnomAD v4.1 selective constraint controls, and compact benchmark datasets supporting 'The Structural Error Threshold: How Replication-Fork Geometry and Multimer Stoichiometry Constrain the Exon Architecture of Biological Materials'.",
+  "access_right": "open",
+  "license": "MIT",
+  "keywords": [
+    "exon architecture",
+    "DNA replication fork",
+    "Okazaki fragment",
+    "G-quadruplex",
+    "collagen",
+    "dominant-negative poisoning",
+    "MANE Select",
+    "gnomAD",
+    "molecular evolution",
+    "structural biology"
+  ]
+}

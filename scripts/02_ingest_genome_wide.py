@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import gzip
 import hashlib
+import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -15,17 +17,33 @@ from pathlib import Path
 import httpx
 import polars as pl
 
-# Paths (strictly adhering to GEMINI.md boundaries)
+# Paths (portable across Windows UM790 Pro & Linux/macOS external environments)
 WORKSPACE = Path(__file__).resolve().parent.parent
-SHARED_GENOMES_DIR = Path(r"C:\Research\99_SHARED_DATA\genomes_GRCh38")
 DATA_DIR = WORKSPACE / "data"
 RESULTS_DIR = WORKSPACE / "results"
+
+
+def resolve_shared_file(subdir: str, filename: str) -> Path:
+    shared_root = Path(os.environ.get("STRUCTURAL_SHARED_DATA", r"C:\Research\99_SHARED_DATA"))
+    raw_root = WORKSPACE / "data" / "raw"
+    for cand in (
+        shared_root / subdir / filename,
+        shared_root / filename,
+        raw_root / subdir / filename,
+        raw_root / filename,
+    ):
+        if cand.exists() and cand.stat().st_size > 0:
+            return cand
+    if "STRUCTURAL_SHARED_DATA" in os.environ or shared_root.exists():
+        return shared_root / subdir / filename
+    return raw_root / subdir / filename
+
 
 MANE_URL = "https://ftp.ncbi.nlm.nih.gov/refseq/MANE/MANE_human/release_1.4/MANE.GRCh38.v1.4.ensembl_genomic.gff.gz"
 CPG_URL = "https://hgdownload.soe.ucsc.edu/goldenPath/hg38/database/cpgIslandExt.txt.gz"
 
-MANE_GFF_PATH = SHARED_GENOMES_DIR / "MANE.GRCh38.v1.4.ensembl_genomic.gff.gz"
-CPG_TXT_PATH = SHARED_GENOMES_DIR / "hg38_cpgIslandExt.txt.gz"
+MANE_GFF_PATH = resolve_shared_file("genomes_GRCh38", "MANE.GRCh38.v1.4.ensembl_genomic.gff.gz")
+CPG_TXT_PATH = resolve_shared_file("genomes_GRCh38", "hg38_cpgIslandExt.txt.gz")
 
 EXONS_PARQUET = DATA_DIR / "grch38_mane_exons.parquet"
 EXONS_BED = DATA_DIR / "grch38_mane_exons.bed"
@@ -230,25 +248,40 @@ def to_wsl_path(p: Path) -> str:
 
 
 def run_wsl_bedtools_closest() -> int:
-    exons_bed_wsl = to_wsl_path(EXONS_BED)
-    exons_sorted_wsl = to_wsl_path(EXONS_SORTED_BED)
-    cpg_bed_wsl = to_wsl_path(CPG_BED)
-    cpg_sorted_wsl = to_wsl_path(CPG_SORTED_BED)
-    closest_tsv_wsl = to_wsl_path(CLOSEST_TSV)
+    if sys.platform != "win32" and shutil.which("bedtools"):
+        exons_bed_p = EXONS_BED.as_posix()
+        exons_sorted_p = EXONS_SORTED_BED.as_posix()
+        cpg_bed_p = CPG_BED.as_posix()
+        cpg_sorted_p = CPG_SORTED_BED.as_posix()
+        closest_tsv_p = CLOSEST_TSV.as_posix()
+        bash_cmd = (
+            "set -euo pipefail; export LC_ALL=C; "
+            f"bedtools sort -i '{exons_bed_p}' > '{exons_sorted_p}'; "
+            f"bedtools sort -i '{cpg_bed_p}' > '{cpg_sorted_p}'; "
+            f"bedtools closest -a '{exons_sorted_p}' -b '{cpg_sorted_p}' -d -t first > '{closest_tsv_p}'"
+        )
+        print("[BEDTOOLS] Running native bedtools sort & bedtools closest -d -t first...")
+        proc = subprocess.run(["bash", "-c", bash_cmd], capture_output=True, text=True)
+    else:
+        exons_bed_wsl = to_wsl_path(EXONS_BED)
+        exons_sorted_wsl = to_wsl_path(EXONS_SORTED_BED)
+        cpg_bed_wsl = to_wsl_path(CPG_BED)
+        cpg_sorted_wsl = to_wsl_path(CPG_SORTED_BED)
+        closest_tsv_wsl = to_wsl_path(CLOSEST_TSV)
 
-    bash_cmd = (
-        "set -euo pipefail; "
-        "export LC_ALL=C; "
-        f"~/miniforge3/envs/bio/bin/bedtools sort -i '{exons_bed_wsl}' > '{exons_sorted_wsl}'; "
-        f"~/miniforge3/envs/bio/bin/bedtools sort -i '{cpg_bed_wsl}' > '{cpg_sorted_wsl}'; "
-        f"~/miniforge3/envs/bio/bin/bedtools closest -a '{exons_sorted_wsl}' -b '{cpg_sorted_wsl}' -d -t first > '{closest_tsv_wsl}'"
-    )
-    print("[WSL1 BEDTOOLS] Running bedtools sort & bedtools closest -d -t first...")
-    proc = subprocess.run(
-        ["wsl.exe", "-d", "Ubuntu", "--", "bash", "-c", bash_cmd],
-        capture_output=True,
-        text=True,
-    )
+        bash_cmd = (
+            "set -euo pipefail; "
+            "export LC_ALL=C; "
+            f"~/miniforge3/envs/bio/bin/bedtools sort -i '{exons_bed_wsl}' > '{exons_sorted_wsl}'; "
+            f"~/miniforge3/envs/bio/bin/bedtools sort -i '{cpg_bed_wsl}' > '{cpg_sorted_wsl}'; "
+            f"~/miniforge3/envs/bio/bin/bedtools closest -a '{exons_sorted_wsl}' -b '{cpg_sorted_wsl}' -d -t first > '{closest_tsv_wsl}'"
+        )
+        print("[WSL1 BEDTOOLS] Running bedtools sort & bedtools closest -d -t first...")
+        proc = subprocess.run(
+            ["wsl.exe", "-d", "Ubuntu", "--", "bash", "-c", bash_cmd],
+            capture_output=True,
+            text=True,
+        )
     if proc.returncode != 0:
         print(proc.stdout, file=sys.stderr)
         print(proc.stderr, file=sys.stderr)

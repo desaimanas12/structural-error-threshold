@@ -1,0 +1,21 @@
+{
+  "okazaki_window_bp": 180,
+  "cassette_footprint_rule": "w_cass = min(round(representative_exon_bp), 180); step=3, max_windows=1200, min_offset=max(18, repeat_unit_bp) for w_cass < 180",
+  "g4hunter_window_nt": 25,
+  "g4hunter_stall_threshold": 1.5,
+  "monte_carlo_trials": 10000,
+  "spider_MaSp1_EF595246_crosscheck": {
+    "accession": "EF595246.1",
+    "single_exon_cds_bp": 9390,
+    "exon_count": 1,
+    "b_over_Lc": 52.17,
+    "mean_180bp_offdiag_id_pct": 87.88,
+    "max_180bp_offdiag_id_pct": 100.0
+  },
+  "files_written": [
+    "data\\table1_codon_g4_benchmark.csv",
+    "data\\table1_codon_g4_benchmark.json",
+    "data\\table2_13_loci_phase_diagram.csv",
+    "data\\table2_13_loci_phase_diagram.json"
+  ]
+}

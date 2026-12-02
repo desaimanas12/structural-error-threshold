@@ -1,11 +1,55 @@
-﻿data/
+# Compiled manuscript outputs & Quarto / R build artifacts
+manuscript/*.pdf
+manuscript/*.html
+manuscript/*.tex
+manuscript/*.log
+manuscript/*.aux
+manuscript/*_files/
+manuscript/.Rhistory
+.Rhistory
+.quarto/
+
+# External reference archives, raw sequence caches & intermediate tables
+gnomad*
+MANE*
+*.gff.gz
+*.fna.gz
+*.parquet
+*.bed
+results/*.tsv
+data/raw/
+data/mane_v14/
+data/genbank_cache/
 01_raw_data/
 02_processed/
 *.bam
 *.cram
+*.vcf
 *.vcf.gz
+*.tbi
+*.csi
 *.h5ad
-*.parquet
-.venv/
-.env
 
+# Explicitly keep compact MANE v1.4 audit CSVs & Markdown report trackable on case-insensitive filesystems
+!data/mane_v14_giant_cds_audit.csv
+!data/mane_v14_high_identity_hits.csv
+!results/mane_giant_cds_audit_report.md
+
+# Python, Jupyter & virtual environment caches
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
+
+# Secrets, environment variables & private keys
+.env
+.env.*
+*.pem
+*.key
+
+# OS / editor / local workstation metadata
+.DS_Store
+Thumbs.db
+GEMINI.md

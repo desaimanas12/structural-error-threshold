@@ -1,4 +1,4 @@
-﻿import sys, json, httpx, duckdb, polars as pl
+import sys, json, httpx, duckdb, polars as pl
 from pathlib import Path
 
 print("\n======================================================================")

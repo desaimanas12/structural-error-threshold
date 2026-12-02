@@ -42,6 +42,7 @@ from Bio.SeqRecord import SeqRecord
 # 1. Constants & Reference Null Codon Distributions
 # ---------------------------------------------------------------------------
 
+WORKSPACE = Path(__file__).resolve().parent.parent
 OKAZAKI_WINDOW_BP: int = 180
 G4_WINDOW_NT: int = 25
 G4_STALL_THRESHOLD: float = 1.50
@@ -343,12 +344,19 @@ EXTRA_ACCESSIONS: Dict[str, str] = {
 # ---------------------------------------------------------------------------
 
 def fetch_genbank_record(accession: str, cache_dir: Path, email: str, api_key: Optional[str] = None) -> SeqRecord:
-    """Downloads a GenBank record from NCBI Entrez (nuccore) or loads it from local cache."""
+    """Downloads a GenBank record from NCBI Entrez (nuccore) or loads it from local/shared cache."""
     cache_dir.mkdir(parents=True, exist_ok=True)
     cache_path = cache_dir / f"{accession}.gb"
-
-    if cache_path.exists() and cache_path.stat().st_size > 200:
-        return SeqIO.read(str(cache_path), "genbank")
+    shared_root = Path(os.environ.get("STRUCTURAL_SHARED_DATA", r"C:\Research\99_SHARED_DATA"))
+    raw_root = WORKSPACE / "data" / "raw"
+    for cand in (
+        cache_path,
+        shared_root / "genbank_cache" / f"{accession}.gb",
+        raw_root / "genbank_cache" / f"{accession}.gb",
+        raw_root / f"{accession}.gb",
+    ):
+        if cand.exists() and cand.stat().st_size > 200:
+            return SeqIO.read(str(cand), "genbank")
 
     Entrez.email = email
     if api_key:
@@ -531,7 +539,8 @@ def compute_off_diagonal_identity(
     max_windows: int = 450,
 ) -> Tuple[float, float]:
     """
-    Slides an Okazaki-sized (180-bp) window across `dna_seq` and computes:
+    Slides a `window`-bp sequence window (180-bp Okazaki window or `min(b, L_c)`
+    exon-cassette footprint) across `dna_seq` and computes:
       - mean_best_off_diagonal_identity_pct
       - max_off_diagonal_identity_pct
     for all window pairs separated by >= `min_offset` bp.
@@ -562,49 +571,79 @@ def compute_off_diagonal_identity(
     return float(np.mean(best_per_window)), float(np.max(best_per_window))
 
 
-def cpg_preserving_synonymous_trial(
-    aa_seq: str,
-    native_codons: List[str],
-    codon_weights: Dict[str, Tuple[List[str], List[float]]],
-    rng: np.random.Generator,
-) -> str:
+def _cpg_contrib(codon: str, next_is_g: bool) -> int:
+    return (1 if "CG" in codon else 0) + (1 if (codon[2] == "C" and next_is_g) else 0)
+
+
+def _g4hunter_batch_from_codon_grid(
+    codon_idx_grid: np.ndarray,
+    codon_ascii_lut: np.ndarray,
+    window: int = G4_WINDOW_NT,
+    threshold: float = G4_STALL_THRESHOLD,
+    batch_size: int = 1000,
+) -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     """
-    Null Model C: Samples synonymous codons sequentially from 3' -> 5' while
-    forbidding any intra-codon (CCG/GCG/TCG/CGT/CGC/CGA/CGG) or cross-codon (NNC | GNN)
-    CpG dinucleotide that is not already present at that exact codon in the native sequence.
+    Exact vectorized 2D G4Hunter + CpG counter over (n_trials, n_cod) integer codon grids.
+    Returns (cpg_counts, tot_stalls, sense_stalls, anti_stalls).
     """
-    n_cod = len(aa_seq)
-    sim_codons = [""] * n_cod
-    next_first_nt = "A"
+    n_trials, n_cod = codon_idx_grid.shape
+    n_bp = 3 * n_cod
+    thr_sum = int(np.ceil(threshold * window - 1e-9))
 
-    for k in range(n_cod - 1, -1, -1):
-        aa = aa_seq[k]
-        nat = native_codons[k]
-        if aa not in codon_weights:
-            sim_codons[k] = nat
-            next_first_nt = nat[0]
-            continue
+    cpg_out = np.zeros(n_trials, dtype=np.int32)
+    tot_out = np.zeros(n_trials, dtype=np.int32)
+    sen_out = np.zeros(n_trials, dtype=np.int32)
+    ant_out = np.zeros(n_trials, dtype=np.int32)
 
-        nat_internal_cpg = "CG" in nat
-        nat_boundary_cpg = (nat[2] == "C") and (k + 1 < n_cod) and (native_codons[k + 1][0] == "G")
+    for s0 in range(0, n_trials, batch_size):
+        s1 = min(n_trials, s0 + batch_size)
+        b_sz = s1 - s0
+        seq_b = codon_ascii_lut[codon_idx_grid[s0:s1]].reshape(b_sz, n_bp)
+        cpg_out[s0:s1] = np.sum((seq_b[:, :-1] == 67) & (seq_b[:, 1:] == 71), axis=1)
 
-        cands, probs = codon_weights[aa]
-        adj_p = []
-        for c, p in zip(cands, probs):
-            if ("CG" in c and not nat_internal_cpg) or (c[2] == "C" and next_first_nt == "G" and not nat_boundary_cpg):
-                adj_p.append(0.0)
-            else:
-                adj_p.append(p)
+        def _base_score(ch_byte: int) -> np.ndarray:
+            m1 = seq_b == ch_byte
+            p2 = m1[:, :-1] & m1[:, 1:]
+            m2 = np.zeros_like(m1)
+            m2[:, :-1] |= p2
+            m2[:, 1:] |= p2
 
-        s = sum(adj_p)
-        if s <= 0.0:
-            chosen = nat
-        else:
-            chosen = str(rng.choice(cands, p=[x / s for x in adj_p]))
-        sim_codons[k] = chosen
-        next_first_nt = chosen[0]
+            p3 = p2[:, :-1] & m1[:, 2:]
+            m3 = np.zeros_like(m1)
+            m3[:, :-2] |= p3
+            m3[:, 1:-1] |= p3
+            m3[:, 2:] |= p3
 
-    return "".join(sim_codons)
+            p4 = p3[:, :-1] & m1[:, 3:]
+            m4 = np.zeros_like(m1)
+            m4[:, :-3] |= p4
+            m4[:, 1:-2] |= p4
+            m4[:, 2:-1] |= p4
+            m4[:, 3:] |= p4
+            return m1.astype(np.int16) + m2.astype(np.int16) + m3.astype(np.int16) + m4.astype(np.int16)
+
+        scores = _base_score(71) - _base_score(67)
+        cs = np.zeros((b_sz, n_bp + 1), dtype=np.int32)
+        np.cumsum(scores, axis=1, out=cs[:, 1:])
+        wsum = cs[:, window:] - cs[:, :-window]
+
+        for r_i in range(b_sz):
+            row_w = wsum[r_i]
+            for arr_out, mask in (
+                (tot_out, np.abs(row_w) >= thr_sum),
+                (sen_out, row_w >= thr_sum),
+                (ant_out, row_w <= -thr_sum),
+            ):
+                hits = np.flatnonzero(mask)
+                if len(hits) > 0:
+                    cnt, last = 0, -window
+                    for h in hits:
+                        if h >= last + window:
+                            cnt += 1
+                            last = int(h)
+                    arr_out[s0 + r_i] = cnt
+
+    return cpg_out, tot_out, sen_out, ant_out
 
 
 def evaluate_collagen_codon_and_g4_table1(
@@ -614,10 +653,22 @@ def evaluate_collagen_codon_and_g4_table1(
     n_trials: int = 10000,
     seed: int = 2026,
 ) -> Dict[str, object]:
-    """Computes exact Gly/Pro/Ala codon usage and Null A, Null B, and Null C Monte Carlo Z-scores."""
+    """
+    Computes exact Gly/Pro/Ala codon usage and 10,000-trial Monte Carlo Z-scores +
+    Phipson-Smyth empirical p-values under Exome Null A, 64%-GC Null B, and Exact
+    Global CpG-Count-Conserving Null C2 (via log-space partition-function DP).
+    """
     rng = np.random.default_rng(seed)
     n_cod = len(aa_sub)
     native_codons = [dna_sub[3 * k : 3 * k + 3] for k in range(n_cod)]
+    next_is_g = [(k + 1 < n_cod) and (native_codons[k + 1][0] == "G") for k in range(n_cod)]
+    c_nat = dna_sub.count("CG")
+    if sum(_cpg_contrib(native_codons[k], next_is_g[k]) for k in range(n_cod)) != c_nat:
+        raise RuntimeError(f"ABORT: Native CpG decomposition mismatch in {gene_label}")
+
+    all_codons = [a + b + c for a in "ACGT" for b in "ACGT" for c in "ACGT"]
+    cod_to_id = {c: i for i, c in enumerate(all_codons)}
+    codon_ascii_lut = np.array([[ord(c[0]), ord(c[1]), ord(c[2])] for c in all_codons], dtype=np.uint8)
 
     def _codon_pcts(family_codons: List[str]) -> Dict[str, float]:
         subset = [c for c in native_codons if c in family_codons]
@@ -630,70 +681,139 @@ def evaluate_collagen_codon_and_g4_table1(
 
     peak_sense, min_anti, nat_stalls, nat_sense_stalls, nat_anti_stalls = compute_g4hunter_metrics_detailed(dna_sub)
 
-    stalls_a = np.zeros(n_trials, dtype=np.int32)
-    stalls_b = np.zeros(n_trials, dtype=np.int32)
-    stalls_c = np.zeros(n_trials, dtype=np.int32)
-    sense_a = np.zeros(n_trials, dtype=np.int32)
-    sense_c = np.zeros(n_trials, dtype=np.int32)
+    # Sample Null A while preserving exact RNG call sequence from 04_reviewer2_hardening_checks.py
+    grid_a = np.empty((n_trials, n_cod), dtype=np.int16)
+    for k in range(n_cod):
+        aa = aa_sub[k]
+        nat = native_codons[k]
+        nat_id = cod_to_id[nat]
+        if aa not in HUMAN_EXOME_NULL_A:
+            grid_a[:, k] = nat_id
+            continue
 
-    # Pre-sample per-position codon grids for exact Null A, Null B, and Null C (3'->5' CpG-preserving Markov)
-    # Note: In the standard genetic code, whether a codon starts with 'G' depends solely on the amino acid (G, A, V, D, E),
-    # so the 3'->5' CpG-preserving transition weights at each codon index k are exact and invariant across trials.
-    grid_a = np.empty((n_trials, n_cod), dtype="<U3")
-    grid_b = np.empty((n_trials, n_cod), dtype="<U3")
-    grid_c = np.empty((n_trials, n_cod), dtype="<U3")
+        cands, probs = HUMAN_EXOME_NULL_A[aa]
+        cand_ids = [cod_to_id[c] for c in cands]
+        s_a = sum(probs)
+        grid_a[:, k] = rng.choice(cand_ids, size=n_trials, p=[p / s_a for p in probs])
+
+        nat_int = "CG" in nat
+        nat_bnd = (nat[2] == "C") and next_is_g[k]
+        p_old = [
+            0.0 if (("CG" in c and not nat_int) or (c[2] == "C" and next_is_g[k] and not nat_bnd)) else p
+            for c, p in zip(cands, probs)
+        ]
+        s_old = sum(p_old)
+        if s_old > 0.0:
+            _ = rng.choice(cand_ids, size=n_trials, p=[p / s_old for p in p_old])
+
+        p_c1 = [
+            p if ((("CG" in c) == nat_int) and ((c[2] == "C" and next_is_g[k]) == nat_bnd)) else 0.0
+            for c, p in zip(cands, probs)
+        ]
+        s_c1 = sum(p_c1)
+        if s_c1 > 0.0:
+            _ = rng.choice(cand_ids, size=n_trials, p=[p / s_c1 for p in p_c1])
+
+    # Null C2: Exact Global CpG-Count Conditional Sampling from P_NullA(seq | total_CpG == c_nat)
+    bucket_probs = np.zeros((n_cod, 3), dtype=np.float64)
+    bucket_ids: List[List[List[int]]] = [[[] for _ in range(3)] for _ in range(n_cod)]
+    bucket_cond_p: List[List[List[float]]] = [[[] for _ in range(3)] for _ in range(n_cod)]
 
     for k in range(n_cod):
         aa = aa_sub[k]
         nat = native_codons[k]
-
-        # Null A (Human Exome)
-        if aa in HUMAN_EXOME_NULL_A:
-            cands_a, probs_a = HUMAN_EXOME_NULL_A[aa]
-            grid_a[:, k] = rng.choice(cands_a, size=n_trials, p=probs_a)
+        if aa not in HUMAN_EXOME_NULL_A:
+            cv = _cpg_contrib(nat, next_is_g[k])
+            bucket_probs[k, cv] = 1.0
+            bucket_ids[k][cv] = [cod_to_id[nat]]
+            bucket_cond_p[k][cv] = [1.0]
         else:
-            grid_a[:, k] = nat
+            cands, probs = HUMAN_EXOME_NULL_A[aa]
+            s_tot = sum(probs)
+            for c_str, p_val in zip(cands, probs):
+                pn = p_val / s_tot
+                cv = _cpg_contrib(c_str, next_is_g[k])
+                bucket_probs[k, cv] += pn
+                bucket_ids[k][cv].append(cod_to_id[c_str])
+                bucket_cond_p[k][cv].append(pn)
+            for cv in range(3):
+                if bucket_probs[k, cv] > 0.0:
+                    bucket_cond_p[k][cv] = [x / bucket_probs[k, cv] for x in bucket_cond_p[k][cv]]
 
-        # Null B (64% GC-Matched)
+    with np.errstate(divide="ignore"):
+        log_bp = np.log(bucket_probs)
+
+    log_z = np.full((n_cod + 1, c_nat + 1), -np.inf, dtype=np.float64)
+    log_z[n_cod, 0] = 0.0
+    for k in range(n_cod - 1, -1, -1):
+        for r in range(c_nat + 1):
+            terms = [
+                log_bp[k, cv] + log_z[k + 1, r - cv]
+                for cv in (0, 1, 2)
+                if r >= cv and log_bp[k, cv] > -np.inf and log_z[k + 1, r - cv] > -np.inf
+            ]
+            if terms:
+                mt = max(terms)
+                log_z[k, r] = mt + np.log(sum(np.exp(t - mt) for t in terms))
+
+    grid_c2 = np.empty((n_trials, n_cod), dtype=np.int16)
+    rem = np.full(n_trials, c_nat, dtype=np.int32)
+    for k in range(n_cod):
+        chosen_cv = np.zeros(n_trials, dtype=np.int32)
+        for r_val in np.unique(rem):
+            mask = rem == r_val
+            lprobs = np.array([
+                (log_bp[k, cv] + log_z[k + 1, r_val - cv] - log_z[k, r_val])
+                if (r_val >= cv and log_bp[k, cv] > -np.inf and log_z[k + 1, r_val - cv] > -np.inf)
+                else -np.inf
+                for cv in (0, 1, 2)
+            ])
+            probs_cv = np.exp(lprobs)
+            probs_cv /= probs_cv.sum()
+            chosen_cv[mask] = rng.choice([0, 1, 2], size=int(np.sum(mask)), p=probs_cv)
+        rem -= chosen_cv
+        for cv in (0, 1, 2):
+            m_cv = chosen_cv == cv
+            cnt_cv = int(np.sum(m_cv))
+            if cnt_cv > 0:
+                ids_cv = bucket_ids[k][cv]
+                grid_c2[m_cv, k] = ids_cv[0] if len(ids_cv) == 1 else rng.choice(ids_cv, size=cnt_cv, p=bucket_cond_p[k][cv])
+    if not np.all(rem == 0):
+        raise RuntimeError(f"ABORT: Non-zero CpG remainder after Null C2 DP sampling in {gene_label}")
+
+    # Sample 64%-GC Null B on an independent deterministic stream so Null A / Null C2 match Check 1 identically
+    rng_b = np.random.default_rng(seed + 1000)
+    grid_b = np.empty((n_trials, n_cod), dtype=np.int16)
+    for k in range(n_cod):
+        aa = aa_sub[k]
+        nat = native_codons[k]
         if aa in GC64_NULL_B:
             cands_b, probs_b = GC64_NULL_B[aa]
-            grid_b[:, k] = rng.choice(cands_b, size=n_trials, p=probs_b)
+            grid_b[:, k] = rng_b.choice([cod_to_id[c] for c in cands_b], size=n_trials, p=probs_b)
         else:
-            grid_b[:, k] = nat
+            grid_b[:, k] = cod_to_id[nat]
 
-        # Null C (First-Order CpG-Preserving Markov Shuffle)
-        if aa not in HUMAN_EXOME_NULL_A:
-            grid_c[:, k] = nat
-        else:
-            next_first_nt = native_codons[k + 1][0] if (k + 1 < n_cod) else "A"
-            nat_internal_cpg = "CG" in nat
-            nat_boundary_cpg = (nat[2] == "C") and (k + 1 < n_cod) and (next_first_nt == "G")
-            cands_c, probs_c = HUMAN_EXOME_NULL_A[aa]
-            adj_p = [
-                0.0
-                if (("CG" in c and not nat_internal_cpg) or (c[2] == "C" and next_first_nt == "G" and not nat_boundary_cpg))
-                else p
-                for c, p in zip(cands_c, probs_c)
-            ]
-            s = sum(adj_p)
-            if s <= 0.0:
-                grid_c[:, k] = nat
-            else:
-                norm_p = [x / s for x in adj_p]
-                grid_c[:, k] = rng.choice(cands_c, size=n_trials, p=norm_p)
+    # Cross-check vectorized G4Hunter batch scorer against scalar reference on first 25 trials
+    cpg_chk, tot_chk, sen_chk, ant_chk = _g4hunter_batch_from_codon_grid(grid_c2[:25], codon_ascii_lut)
+    for ti in range(min(25, n_trials)):
+        s_ref = "".join(all_codons[idx_c] for idx_c in grid_c2[ti])
+        _, _, rt, rs, ra = compute_g4hunter_metrics_detailed(s_ref)
+        if (int(cpg_chk[ti]), int(tot_chk[ti]), int(sen_chk[ti]), int(ant_chk[ti])) != (s_ref.count("CG"), rt, rs, ra):
+            raise RuntimeError(f"ABORT: Vectorized G4Hunter mismatch on trial {ti} in {gene_label}")
 
-    for t in range(n_trials):
-        _, _, stalls_a[t], sense_a[t], _ = compute_g4hunter_metrics_detailed("".join(grid_a[t].tolist()))
-        _, _, stalls_b[t], _, _ = compute_g4hunter_metrics_detailed("".join(grid_b[t].tolist()))
-        _, _, stalls_c[t], sense_c[t], _ = compute_g4hunter_metrics_detailed("".join(grid_c[t].tolist()))
+    _, stalls_a, sense_a, _ = _g4hunter_batch_from_codon_grid(grid_a, codon_ascii_lut)
+    _, stalls_b, _, _ = _g4hunter_batch_from_codon_grid(grid_b, codon_ascii_lut)
+    cpg_c2, stalls_c2, sense_c2, _ = _g4hunter_batch_from_codon_grid(grid_c2, codon_ascii_lut)
+    if int(cpg_c2.min()) != c_nat or int(cpg_c2.max()) != c_nat:
+        raise RuntimeError(f"ABORT: Null C2 CpG conservation failed in {gene_label}: [{cpg_c2.min()}, {cpg_c2.max()}] vs {c_nat}")
 
-    # Realized Null C expected Gly/Pro/Ala codon usage on this template
+    # Realized Null C2 expected Gly/Pro/Ala codon usage on this template
     def _null_c_family_pcts(aa_letter: str, family_codons: List[str]) -> Dict[str, float]:
         pos = [k for k, a in enumerate(aa_sub) if a == aa_letter]
         if not pos:
             return {c: 0.0 for c in family_codons}
-        sub_arr = grid_c[:, pos].ravel()
-        return {c: round(float(100.0 * np.mean(sub_arr == c)), 2) for c in family_codons}
+        sub_arr = grid_c2[:, pos].ravel()
+        return {c: round(float(100.0 * np.mean(sub_arr == cod_to_id[c])), 2) for c in family_codons}
 
     null_c_gly = _null_c_family_pcts("G", ["GGT", "GGC", "GGA", "GGG"])
     null_c_pro = _null_c_family_pcts("P", ["CCT", "CCC", "CCA", "CCG"])
@@ -703,9 +823,13 @@ def evaluate_collagen_codon_and_g4_table1(
         sd = float(np.std(arr))
         return round((obs - float(np.mean(arr))) / sd, 2) if sd > 1e-9 else 0.0
 
+    def _p_emp_le(obs: int, arr: np.ndarray) -> float:
+        return float((int(np.sum(arr <= obs)) + 1) / (n_trials + 1))
+
     return {
         "gene": gene_label,
         "triple_helix_bp": len(dna_sub),
+        "native_cpg_count": int(c_nat),
         "gly_count": sum(1 for aa in aa_sub if aa == "G"),
         "pro_count": sum(1 for aa in aa_sub if aa == "P"),
         "ala_count": sum(1 for aa in aa_sub if aa == "A"),
@@ -715,6 +839,9 @@ def evaluate_collagen_codon_and_g4_table1(
         "pct_CCT_plus_CCA": round(pro_pcts["CCT"] + pro_pcts["CCA"], 2),
         **{f"pct_{k}": v for k, v in ala_pcts.items()},
         **{f"null_c_pct_{k}": v for k, v in {**null_c_gly, **null_c_pro, **null_c_ala}.items()},
+        "null_c_cpg_mean": round(float(np.mean(cpg_c2)), 2),
+        "null_c_cpg_min": int(np.min(cpg_c2)),
+        "null_c_cpg_max": int(np.max(cpg_c2)),
         "peak_sense_g4hunter": round(peak_sense, 3),
         "min_antisense_g4hunter": round(min_anti, 3),
         "native_stall_windows": int(nat_stalls),
@@ -723,17 +850,21 @@ def evaluate_collagen_codon_and_g4_table1(
         "null_a_mean_stalls": round(float(np.mean(stalls_a)), 2),
         "null_a_sd_stalls": round(float(np.std(stalls_a)), 2),
         "z_score_null_a": _z(nat_stalls, stalls_a),
+        "p_emp_total_null_a": _p_emp_le(nat_stalls, stalls_a),
         "null_a_sense_mean_stalls": round(float(np.mean(sense_a)), 2),
         "null_a_sense_sd_stalls": round(float(np.std(sense_a)), 2),
         "z_score_sense_null_a": _z(nat_sense_stalls, sense_a),
+        "p_emp_sense_null_a": _p_emp_le(nat_sense_stalls, sense_a),
         "null_b_mean_stalls": round(float(np.mean(stalls_b)), 2),
         "z_score_null_b": _z(nat_stalls, stalls_b),
-        "null_c_cpg_mean_stalls": round(float(np.mean(stalls_c)), 2),
-        "null_c_cpg_sd_stalls": round(float(np.std(stalls_c)), 2),
-        "z_score_null_c_cpg": _z(nat_stalls, stalls_c),
-        "null_c_cpg_sense_mean_stalls": round(float(np.mean(sense_c)), 2),
-        "null_c_cpg_sense_sd_stalls": round(float(np.std(sense_c)), 2),
-        "z_score_sense_null_c_cpg": _z(nat_sense_stalls, sense_c),
+        "null_c_cpg_mean_stalls": round(float(np.mean(stalls_c2)), 2),
+        "null_c_cpg_sd_stalls": round(float(np.std(stalls_c2)), 2),
+        "z_score_null_c_cpg": _z(nat_stalls, stalls_c2),
+        "p_emp_total_null_c_cpg": _p_emp_le(nat_stalls, stalls_c2),
+        "null_c_cpg_sense_mean_stalls": round(float(np.mean(sense_c2)), 2),
+        "null_c_cpg_sense_sd_stalls": round(float(np.std(sense_c2)), 2),
+        "z_score_sense_null_c_cpg": _z(nat_sense_stalls, sense_c2),
+        "p_emp_sense_null_c_cpg": _p_emp_le(nat_sense_stalls, sense_c2),
     }
 
 
@@ -833,6 +964,8 @@ def main() -> None:
                         help="Optional NCBI API key for 10 req/sec rate limit.")
     parser.add_argument("--trials", type=int, default=10000,
                         help="Number of synonymous Monte Carlo permutations for Table 1 (default: 10000).")
+    parser.add_argument("--seed", type=int, default=2026,
+                        help="Base random seed for Table 1 Monte Carlo Null A/B/C2 (default: 2026).")
     parser.add_argument("--out-dir", type=Path, default=Path("data"),
                         help="Output directory for CSV, JSON, and cached GenBank files.")
     args = parser.parse_args()
@@ -857,17 +990,35 @@ def main() -> None:
             spec, cds_dna, protein_aa, coding_exons
         )
 
-        # Compute 180-bp sliding-window off-diagonal nucleotide identity
-        min_off = max(9, spec.repeat_unit_bp // 2)
-        mean_id, max_id = compute_off_diagonal_identity(
-            dom_dna, window=OKAZAKI_WINDOW_BP, min_offset=min_off
+        # 1) Full 180-bp Okazaki-window sliding off-diagonal nucleotide identity
+        min_off_180 = max(9, spec.repeat_unit_bp // 2)
+        mean_180_id, max_180_id = compute_off_diagonal_identity(
+            dom_dna, window=OKAZAKI_WINDOW_BP, min_offset=min_off_180
         )
 
-        # For heterogeneous multi-cassette arrays vs. sequence-desynchronized single exons,
-        # record both mean and max 180-bp off-diagonal identity
-        reported_i_seq = max_id if spec.quadrant_regime.startswith("Regime II") and spec.row_id in (8, 9) else (
-            mean_id if spec.locus_key in ("TTN_Exon326", "KRT10_Rod") else max_id
-        )
+        # 2) Exon-cassette homology footprint w_cass = min(round(b), L_c)
+        w_cass = min(int(round(rep_exon_bp)), OKAZAKI_WINDOW_BP)
+        if w_cass < OKAZAKI_WINDOW_BP:
+            min_off_cass = max(18, spec.repeat_unit_bp)
+            mean_cass_id, max_cass_id = compute_off_diagonal_identity(
+                dom_dna,
+                window=w_cass,
+                min_offset=min_off_cass,
+                step=3,
+                max_windows=1200,
+            )
+        else:
+            mean_cass_id, max_cass_id = mean_180_id, max_180_id
+
+        # Regime I sub-Okazaki loci report max cassette-footprint identity w = min(b, L_c);
+        # Regime II desynchronized multi-domain arrays (TTN Exon 326, KRT10 Rod) report mean 180-bp identity;
+        # all other loci report max 180-bp off-diagonal identity.
+        if spec.quadrant_regime.startswith("Regime I:"):
+            reported_i_seq = max_cass_id
+        elif spec.locus_key in ("TTN_Exon326", "KRT10_Rod"):
+            reported_i_seq = mean_180_id
+        else:
+            reported_i_seq = max_180_id
 
         b_over_lc = round(rep_exon_bp / OKAZAKI_WINDOW_BP, 2)
         lambda_unit = round(spec.repeat_unit_bp / OKAZAKI_WINDOW_BP, 2)
@@ -885,8 +1036,11 @@ def main() -> None:
             "b_over_Lc": b_over_lc,
             "repeat_unit_bp": spec.repeat_unit_bp,
             "lambda_unit": lambda_unit,
-            "mean_180bp_offdiag_id_pct": round(mean_id, 2),
-            "max_180bp_offdiag_id_pct": round(max_id, 2),
+            "cassette_window_bp": w_cass,
+            "mean_cassette_offdiag_id_pct": round(mean_cass_id, 2),
+            "max_cassette_offdiag_id_pct": round(max_cass_id, 2),
+            "mean_180bp_offdiag_id_pct": round(mean_180_id, 2),
+            "max_180bp_offdiag_id_pct": round(max_180_id, 2),
             "reported_I_seq_pct": round(reported_i_seq, 1),
             "gly_xy_imperfections": imperfections,
             "multimer_m": spec.multimer_m,
@@ -910,22 +1064,23 @@ def main() -> None:
     masp1_cds, masp1_aa, masp1_exons = extract_cds_and_coding_exons(records[EXTRA_ACCESSIONS["MaSp1_Lh"]])
     masp1_mean_id, masp1_max_id = compute_off_diagonal_identity(masp1_cds, window=OKAZAKI_WINDOW_BP, min_offset=90)
 
-    # 3. Compute Table 1: Synonymous Codon Usage & 10,000-Trial Monte Carlo Null A/B/C
-    print(f"[Monte Carlo] Running {args.trials}-trial Null A / B / C benchmarks across 5 collagen genes...")
+    # 3. Compute Table 1: Synonymous Codon Usage & 10,000-Trial Monte Carlo Null A/B/C2
+    print(f"[Monte Carlo] Running {args.trials}-trial Null A / B / Exact CpG Null C2 benchmarks across 5 collagen genes...")
     table1_order = ["COL1A1", "COL1A2", "COL3A1", "COL10A1", "COL8A1"]
     table1_rows: List[Dict[str, object]] = []
-    for g_sym in table1_order:
+    for idx_g, g_sym in enumerate(table1_order):
         d_seq, a_seq = collagen_domains_for_table1[g_sym]
-        res = evaluate_collagen_codon_and_g4_table1(g_sym, d_seq, a_seq, n_trials=args.trials)
+        res = evaluate_collagen_codon_and_g4_table1(g_sym, d_seq, a_seq, n_trials=args.trials, seed=args.seed + idx_g)
         table1_rows.append(res)
         print(
-            f"  {g_sym:8s} | {res['triple_helix_bp']:4d} bp | "
+            f"  {g_sym:8s} | {res['triple_helix_bp']:4d} bp | CpG={res['native_cpg_count']:3d} | "
             f"GGT+GGA={res['pct_GGT_plus_GGA']:5.1f}% | GGG={res['pct_GGG']:4.1f}% | "
             f"Peak G4H={res['peak_sense_g4hunter']:.2f} | "
-            f"Z(Null A)={res['z_score_null_a']:6.2f} | Z(Null C CpG)={res['z_score_null_c_cpg']:6.2f}"
+            f"Z_sense(C2)={res['z_score_sense_null_c_cpg']:+6.2f} (p={res['p_emp_sense_null_c_cpg']:.2e}) | "
+            f"Z_tot(C2)={res['z_score_null_c_cpg']:+6.2f}"
         )
 
-    # 4. Write CSV and JSON outputs for Quarto (.qmd) ingestion
+    # 4. Write CSV and JSON outputs for Quarto (.qmd) ingestion (UTF-8 without BOM)
     df_t1 = pd.DataFrame(table1_rows)
     df_t2 = pd.DataFrame(table2_rows)
 
@@ -935,14 +1090,15 @@ def main() -> None:
     t2_json = args.out_dir / "table2_13_loci_phase_diagram.json"
     summary_json = args.out_dir / "validation_summary.json"
 
-    df_t1.to_csv(t1_csv, index=False)
+    df_t1.to_csv(t1_csv, index=False, encoding="utf-8")
     t1_json.write_text(json.dumps(table1_rows, indent=2), encoding="utf-8")
 
-    df_t2.to_csv(t2_csv, index=False)
+    df_t2.to_csv(t2_csv, index=False, encoding="utf-8")
     t2_json.write_text(json.dumps(table2_rows, indent=2), encoding="utf-8")
 
     summary_payload = {
         "okazaki_window_bp": OKAZAKI_WINDOW_BP,
+        "cassette_footprint_rule": "w_cass = min(round(representative_exon_bp), 180); step=3, max_windows=1200, min_offset=max(18, repeat_unit_bp) for w_cass < 180",
         "g4hunter_window_nt": G4_WINDOW_NT,
         "g4hunter_stall_threshold": G4_STALL_THRESHOLD,
         "monte_carlo_trials": args.trials,
@@ -957,6 +1113,8 @@ def main() -> None:
         "files_written": [str(t1_csv), str(t1_json), str(t2_csv), str(t2_json)],
     }
     summary_json.write_text(json.dumps(summary_payload, indent=2), encoding="utf-8")
+    for p_out in (t1_csv, t1_json, t2_csv, t2_json, summary_json):
+        assert not p_out.read_bytes().startswith(b"\xef\xbb\xbf"), f"BOM detected in {p_out}"
     print(f"\n[Done] Wrote validated CSV and JSON artifacts to: {args.out_dir.resolve()}")
 
 
