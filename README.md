@@ -124,7 +124,8 @@ structural-error-threshold/
 │   ├── 08_multispecies_orthologs.py                # 10-species comparative phylogenomic sweep across 43 orthologs (Table 5)
 │   ├── 09_plot_v11_mechanistic_phylogenomic.py     # Multi-panel Figure 6 mechanistic & comparative phylogenomic plot
 │   ├── 10_uniprot_germline_and_continuous_audit.py # Continuous regressions, blind UniProt stoichiometry & germline nCPM
-│   └── 11_apply_v11_polish.py                      # Deterministic v1.1.0 manuscript polish & Unicode preflight gate
+│   ├── 11_apply_v11_polish.py                      # Deterministic v1.1.0 manuscript polish & Unicode preflight gate
+│   └── 12_final_v11_expurgation.py                 # Final production polish, Crossref BibTeX update & pre-submission checks
 ├── data/
 │   ├── table1_codon_g4_benchmark.{csv,json}        # Collagen synonymous codon & Exact CpG Null C2 G4 benchmark
 │   ├── table2_13_loci_phase_diagram.{csv,json}     # 13 cross-kingdom structural loci stoichiometry & homology table
@@ -138,6 +139,8 @@ structural-error-threshold/
 ├── figures/
 │   ├── README.md                                   # Figure manifest and generating script index
 │   ├── fig1_structural_error_threshold.{pdf,png}   # Figure 1: Genome-wide exon size & CpG initiation-zone constraint
+│   ├── fig2_codon_g4_benchmark.{pdf,png}           # Figure 2: Collagen synonymous wobble partitioning & Null C2 G4 suppression
+│   ├── fig3_13_loci_phase_diagram.{pdf,png}        # Figure 3: Four-quadrant structural genome phase diagram (13 loci)
 │   ├── fig_mane_cds_quantization_clean.{pdf,png}   # Figure 4: Pure CDS exon-length distributions across 191,797 MANE v1.4 coding exons
 │   ├── fig5_giant_exon_regime_transition.{pdf,png} # Figure 5: Giant-exon regime constraint & L_unit transition across L_c = 180 bp
 │   └── fig6_mechanistic_and_phylogenomic_validation.{pdf,png} # Figure 6: HiFi VNTRs, OK-seq + S-phase/germline, and 1.5-Byr phylogenomics
@@ -154,7 +157,7 @@ structural-error-threshold/
 │   └── uniprot_germline_and_continuous_audit.md    # Threshold-free regression, blind UniProt & spermatogonia audit report
 ├── manuscript/
 │   ├── paper.qmd                                   # Quarto manuscript source (LuaLaTeX PDF + HTML; inline Figs 2 & 3)
-│   └── references.bib                              # BibTeX bibliography (49 entries)
+│   └── references.bib                              # BibTeX bibliography (53 entries, 100% resolved DOIs)
 ├── pyproject.toml                                  # Project metadata (v1.1.0) & Python >=3.12 dependencies
 ├── uv.lock                                         # Deterministic uv dependency lockfile
 ├── CITATION.cff                                    # Citation File Format (CFF 1.2.0) metadata

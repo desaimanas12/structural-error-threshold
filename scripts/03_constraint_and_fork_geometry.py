@@ -545,7 +545,7 @@ def render_figure1(df: pd.DataFrame, res: dict[str, object]) -> None:
         }
     )
 
-    fig, (ax_a, ax_b) = plt.subplots(1, 2, figsize=(15.0, 6.2), gridspec_kw={"width_ratios": [1.06, 1.0]})
+    fig, (ax_a, ax_b) = plt.subplots(1, 2, figsize=(15.0, 6.5), gridspec_kw={"width_ratios": [1.06, 1.0]})
     fig.patch.set_facecolor("white")
 
     # ==================================================================
@@ -625,9 +625,9 @@ def render_figure1(df: pd.DataFrame, res: dict[str, object]) -> None:
     tick_lbl = ["30", "100", "147", "300", "1 kb", "3 kb", "10 kb"]
     ax_a.set_xticks([np.log10(v) for v in tick_bp])
     ax_a.set_xticklabels(tick_lbl)
-    ax_a.set_xlabel("Exon Length (bp, $\\log_{10}$ scale)", labelpad=8)
+    ax_a.set_xlabel("Exon Length (bp, $\\log_{10}$ scale)", labelpad=9)
     ax_a.set_ylabel("Probability Density", labelpad=8)
-    ax_a.set_title("A. Exon Length Quantization (GRCh38 MANE v1.4)", loc="left", fontweight="bold", pad=10)
+    ax_a.set_title("A. Exon Length Quantization (GRCh38 MANE v1.4)", loc="left", fontweight="bold", pad=12)
     ax_a.spines["right"].set_visible(False)
     ax_a.grid(axis="y", linestyle=":", alpha=0.45)
 
@@ -749,7 +749,12 @@ def render_figure1(df: pd.DataFrame, res: dict[str, object]) -> None:
             color=c_loeuf,
         )
 
-    ax_b2.set_ylabel("gnomAD v4.1 LOEUF (median & IQR; lower = more constrained)", color=c_loeuf, fontweight="bold", labelpad=8)
+    ax_b2.set_ylabel(
+        "gnomAD v4.1 LOEUF\n(median & IQR; lower = more constrained)",
+        color=c_loeuf,
+        fontweight="bold",
+        labelpad=10,
+    )
     ax_b2.tick_params(axis="y", colors=c_loeuf)
     ax_b2.set_ylim(0.25, 1.62)
 
@@ -761,8 +766,8 @@ def render_figure1(df: pd.DataFrame, res: dict[str, object]) -> None:
     ax_b.set_xticks(x)
     ax_b.set_xticklabels(x_labels, fontsize=8.7)
     ax_b.set_xlim(-0.56, 3.56)
-    ax_b.set_xlabel("Distance to Nearest Origin-Enriched CpG Initiation Zone", labelpad=8)
-    ax_b.set_title("B. Initiation Zone Proximity vs. Length & LOEUF", loc="left", fontweight="bold", pad=10)
+    ax_b.set_xlabel("Distance to Nearest Origin-Enriched CpG Initiation Zone", labelpad=10)
+    ax_b.set_title("B. Initiation Zone Proximity vs. Length & LOEUF", loc="left", fontweight="bold", pad=12)
     ax_b.grid(axis="y", linestyle=":", alpha=0.4)
 
     kw_len_h, kw_len_p = res["h2"]["kw_len"]
@@ -792,7 +797,7 @@ def render_figure1(df: pd.DataFrame, res: dict[str, object]) -> None:
     labels = [l.get_label() for l in lines]
     ax_b2.legend(lines, labels, loc="upper right", frameon=True, facecolor="white", edgecolor="#CBD5E1", framealpha=0.96, fontsize=8.4)
 
-    plt.tight_layout(w_pad=3.0)
+    plt.tight_layout(pad=1.2, w_pad=3.0)
     extra_artists = [
         ax_a.title,
         ax_b.title,

@@ -101,5 +101,5 @@ Exact partial Spearman rank correlations (`scipy.stats.rankdata` midranks + OLS 
 ## 4. Output Artifacts
 
 - Unified Parquet: `data/grch38_exon_architecture_constraint.parquet` (`88ad35073db7`)
-- Figure 1 (Vector PDF, 300 DPI): `figures/fig1_structural_error_threshold.pdf` (`7283829cbc7e`)
-- Figure 1 (Raster PNG, 300 DPI): `figures/fig1_structural_error_threshold.png` (`82ef719aa667`)
+- Figure 1 (Vector PDF, 300 DPI): `figures/fig1_structural_error_threshold.pdf` (`2b443eb1c6b9`)
+- Figure 1 (Raster PNG, 300 DPI): `figures/fig1_structural_error_threshold.png` (`f31c3c6c4750`)

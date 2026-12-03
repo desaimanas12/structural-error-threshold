@@ -333,7 +333,7 @@ def main() -> None:
     print(cls_c[["gene_symbol", "cds_exon_rank", "cds_length_bp", "b_over_Lc", "max_180bp_I_seq_pct", "L_unit_delta_min_bp", "lambda_unit"]].to_string(index=False))
 
     plt.rcParams.update({"pdf.fonttype": 42, "ps.fonttype": 42})
-    fig, ax = plt.subplots(figsize=(9.8, 5.0))
+    fig, ax = plt.subplots(figsize=(9.8, 5.2))
     bins = np.logspace(1.3, 4.4, 95)
     for cls, label, color, ls in [
         ("Internal_CDS", "Internal Coding Exons (UTR-stripped)", "#0e4d64", "-"),
@@ -351,19 +351,19 @@ def main() -> None:
     ax.axvline(180, color="#34495e", linestyle="--", linewidth=1.2, label="180 bp Lagging-Strand Okazaki Limit ($L_c$)")
     ax.set_xscale("log")
     ax.set_xlim(20, 22000)
-    ax.set_xlabel("Pure Coding Sequence (CDS) Length per Exon (bp, UTRs stripped, $\\log_{10}$ scale)", fontsize=10, labelpad=8)
+    ax.set_xlabel("Pure Coding Sequence (CDS) Length per Exon (bp, UTRs stripped, $\\log_{10}$ scale)", fontsize=10, labelpad=9)
     ax.set_ylabel("Probability Density", fontsize=10, labelpad=8)
-    ax.set_title("GRCh38 MANE Select v1.4 Pure Coding Exon Quantization (5'/3' UTRs Stripped)", fontsize=11, fontweight="bold", pad=12)
+    ax.set_title("GRCh38 MANE Select v1.4 Pure Coding Exon Quantization (5'/3' UTRs Stripped)", fontsize=11, fontweight="bold", pad=14)
     ax.legend(loc="upper right", fontsize=8.1, frameon=True, facecolor="white", framealpha=0.95)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
     ax.grid(axis="y", linestyle=":", alpha=0.4)
     fig_dir = WORKSPACE / "figures"
     fig_dir.mkdir(exist_ok=True)
-    plt.tight_layout()
+    plt.tight_layout(pad=1.2)
     extra_artists = [ax.title, ax.xaxis.label, ax.yaxis.label]
-    plt.savefig(fig_dir / "fig_mane_cds_quantization_clean.pdf", dpi=300, bbox_inches="tight", pad_inches=0.22, bbox_extra_artists=extra_artists)
-    plt.savefig(fig_dir / "fig_mane_cds_quantization_clean.png", dpi=300, bbox_inches="tight", pad_inches=0.22, bbox_extra_artists=extra_artists)
+    plt.savefig(fig_dir / "fig_mane_cds_quantization_clean.pdf", dpi=300, bbox_inches="tight", pad_inches=0.16, bbox_extra_artists=extra_artists)
+    plt.savefig(fig_dir / "fig_mane_cds_quantization_clean.png", dpi=300, bbox_inches="tight", pad_inches=0.16, bbox_extra_artists=extra_artists)
     plt.close(fig)
     print("\nSaved UTR-stripped quantization plots to figures/fig_mane_cds_quantization_clean.pdf and .png")
 
