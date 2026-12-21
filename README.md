@@ -10,7 +10,9 @@ Reproducible computational genomics pipeline, statistical models, and benchmark 
 > **ORCID:** [0009-0001-3700-2056](https://orcid.org/0009-0001-3700-2056) · **Email:** `desaimanas12@gmail.com`  
 > **Repository:** [https://github.com/desaimanas12/structural-error-threshold](https://github.com/desaimanas12/structural-error-threshold)  
 > **Zenodo Concept DOI:** [10.5281/zenodo.24742797](https://doi.org/10.5281/zenodo.24742797)  
-> **Release:** `v1.1.0` (`2026-12-02`) · **License:** MIT
+> **Release:** `v1.1.0` (`2026-12-21`) · **License:** MIT
+
+![Figure 1 — The Structural Error Threshold](figures/fig1_structural_error_threshold.png)
 
 ---
 
@@ -123,9 +125,7 @@ structural-error-threshold/
 │   ├── 07_okseq_sphase_rfd.py                      # Multi-lineage human OK-seq liftover & U-2 OS FUCCI S-phase coupling
 │   ├── 08_multispecies_orthologs.py                # 10-species comparative phylogenomic sweep across 43 orthologs (Table 5)
 │   ├── 09_plot_v11_mechanistic_phylogenomic.py     # Multi-panel Figure 6 mechanistic & comparative phylogenomic plot
-│   ├── 10_uniprot_germline_and_continuous_audit.py # Continuous regressions, blind UniProt stoichiometry & germline nCPM
-│   ├── 11_apply_v11_polish.py                      # Deterministic v1.1.0 manuscript polish & Unicode preflight gate
-│   └── 12_final_v11_expurgation.py                 # Final production polish, Crossref BibTeX update & pre-submission checks
+│   └── 10_uniprot_germline_and_continuous_audit.py # Continuous regressions, blind UniProt stoichiometry & germline nCPM
 ├── data/
 │   ├── table1_codon_g4_benchmark.{csv,json}        # Collagen synonymous codon & Exact CpG Null C2 G4 benchmark
 │   ├── table2_13_loci_phase_diagram.{csv,json}     # 13 cross-kingdom structural loci stoichiometry & homology table

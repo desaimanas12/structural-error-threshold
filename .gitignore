@@ -60,3 +60,7 @@ CLAUDE.md
 manuscript/cover_letter*.md
 manuscript/abstract_*portal*.md
 results/track*_*.md
+.local_archive/
+scripts/11_apply_v11_polish.py
+scripts/12_final_v11_expurgation.py
+results/v11_overnight_summary.md
